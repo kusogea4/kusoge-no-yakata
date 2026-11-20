@@ -1,0 +1,281 @@
+
+
+<!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>クソゲーの館</title>
+
+<style>
+
+* { box-sizing: border-box; }
+
+body {
+
+  margin: 0;
+
+  background: #12002c;
+
+  color: #fff;
+
+  font-family: "MS PGothic", sans-serif;
+
+  text-align: center;
+
+}
+
+header {
+
+  padding: 30px 10px;
+
+  background: repeating-linear-gradient(45deg,#ff00aa,#ff00aa 10px,#7700ff 10px,#7700ff 20px);
+
+  border-bottom: 5px ridge yellow;
+
+}
+
+h1 {
+
+  font-size: clamp(38px,8vw,70px);
+
+  margin: 5px;
+
+  color: yellow;
+
+  text-shadow: 4px 4px red, 7px 7px blue;
+
+}
+
+.blink { animation: blink 0.7s steps(2) infinite; color: #ffff00; }
+
+@keyframes blink { 50% { visibility: hidden; } }
+
+nav {
+
+  background: #ff00cc;
+
+  padding: 12px;
+
+  border-bottom: 4px ridge white;
+
+}
+
+nav a {
+
+  color: white;
+
+  font-weight: bold;
+
+  margin: 0 12px;
+
+}
+
+main {
+
+  max-width: 900px;
+
+  margin: 20px auto;
+
+  padding: 15px;
+
+}
+
+.panel {
+
+  background: #24005a;
+
+  border: 4px ridge #00ffff;
+
+  padding: 18px;
+
+  margin: 20px 0;
+
+  box-shadow: 5px 5px #ff00cc;
+
+}
+
+.game {
+
+  display: inline-block;
+
+  width: 220px;
+
+  max-width: 100%;
+
+  margin: 10px;
+
+  padding: 15px;
+
+  background: linear-gradient(#ff00cc,#6500aa);
+
+  border: 4px outset white;
+
+}
+
+.game a {
+
+  display: block;
+
+  color: yellow;
+
+  font-size: 20px;
+
+  font-weight: bold;
+
+  text-decoration: none;
+
+  padding: 10px;
+
+}
+
+.counter {
+
+  display: inline-block;
+
+  background: black;
+
+  color: lime;
+
+  padding: 8px 15px;
+
+  border: 3px inset white;
+
+  font-family: monospace;
+
+  letter-spacing: 3px;
+
+}
+
+footer {
+
+  margin-top: 40px;
+
+  padding: 25px;
+
+  background: #080015;
+
+  border-top: 4px ridge #ff00ff;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+  <div class="blink">★★★ ようこそ！ ★★★</div>
+
+  <h1>クソゲーの館</h1>
+
+  <p>～ くだらないゲームの楽園へようこそ ～</p>
+
+</header>
+
+<nav>
+
+  <a href="#home">TOP</a>
+
+  <a href="#games">ゲーム一覧</a>
+
+  <a href="#about">このサイトについて</a>
+
+</nav>
+
+<main id="home">
+
+  <div class="panel">
+
+    <h2 class="blink">★ 新着情報 ★</h2>
+
+    <p>ようこそ、クソゲーの館へ！！</p>
+
+    <p>ここでは管理人が作った謎のゲームを公開しています。</p>
+
+    <p>暇つぶしにどうぞ。苦情は受け付けません。</p>
+
+  </div>
+
+  <div class="panel" id="games">
+
+    <h2>◆ GAME CENTER ◆</h2>
+
+    <p>好きなゲームを選んで遊んでね！</p>
+
+    <div class="game">
+
+      <a href="#">🎲 サイコロゲーム</a>
+
+      <p>運だけが頼りのゲーム。</p>
+
+      <span class="blink">COMING SOON?</span>
+
+    </div>
+
+    <div class="game">
+
+      <a href="#">🧩 ひらがなパズル</a>
+
+      <p>頭を使うようで使わない。</p>
+
+      <span class="blink">制作中！</span>
+
+    </div>
+
+    <div class="game">
+
+      <a href="#">？？？ 謎のゲーム</a>
+
+      <p>何が起こるかは不明。</p>
+
+      <span class="blink">COMING SOON</span>
+
+    </div>
+
+  </div>
+
+  <div class="panel" id="about">
+
+    <h2>◆ ABOUT ◆</h2>
+
+    <p>当サイトは管理人の気まぐれで運営されています。</p>
+
+    <p>リンクフリーです。相互リンク募集中！！</p>
+
+    <p>推奨環境：気合いと根性</p>
+
+  </div>
+
+  <div class="panel">
+
+    <p>あなたは</p>
+
+    <div class="counter">000001</div>
+
+    <p>人目の迷い込んだ訪問者です。</p>
+
+    <p class="blink">キリ番を踏んだら掲示板に報告してね！</p>
+
+  </div>
+
+</main>
+
+<footer>
+
+  <p>© クソゲーの館 All Rights Reserved.</p>
+
+  <p>Since 2026</p>
+
+</footer>
+
+</body>
+
+</html>
