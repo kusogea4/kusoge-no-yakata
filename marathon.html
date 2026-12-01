@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>ゴールが逃げるマラソン</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+
+      :root {
+        --bg: #fdf6ec;
+        --panel: #ffffff;
+        --ink: #2b2118;
+        --ink-soft: #6b5d4f;
+        --line: #e5d9c8;
+        --accent: #e4572e;
+        --accent-dark: #c7431f;
+        --accent-ink: #ffffff;
+        --gold: #f2a007;
+        --teal: #1d7874;
+        --track: #c65b3f;
+        --shadow: 0 2px 0 rgba(43, 33, 24, .12), 0 10px 24px rgba(43, 33, 24, .08);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1c1712;
+          --panel: #2a231c;
+          --ink: #f5ead9;
+          --ink-soft: #c4b299;
+          --line: #453a2e;
+          --accent: #f0653a;
+          --accent-dark: #d14e26;
+          --gold: #f5b52e;
+          --teal: #3aa79f;
+          --shadow: 0 2px 0 rgba(0,0,0,.35), 0 10px 24px rgba(0,0,0,.35);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .wrap {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 16px 14px 40px;
+      }
+
+      header.top { margin: 6px 2px 12px; }
+      .series {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: .08em;
+        color: var(--teal);
+        margin: 0 0 4px;
+      }
+      h1 {
+        font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+        font-weight: 900;
+        font-size: clamp(26px, 6vw, 40px);
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      .lead { margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.7; }
+      .lead strong { color: var(--ink); }
+
+      /* HUD */
+      .hud {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin: 14px 0 10px;
+      }
+      .stat {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 8px 10px 9px;
+        box-shadow: var(--shadow);
+        min-width: 0;
+      }
+      .stat .label { font-size: 11px; font-weight: 700; color: var(--ink-soft); letter-spacing: .05em; }
+      .stat .value {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: clamp(18px, 4.6vw, 26px);
+        line-height: 1.25;
+        white-space: nowrap;
+      }
+      .stat .value small { font-size: .55em; font-weight: 700; color: var(--ink-soft); margin-left: 2px; }
+      .stat.goal .value { color: var(--accent-dark); }
+      @media (prefers-color-scheme: dark) { .stat.goal .value { color: var(--accent); } }
+
+      /* progress */
+      .progress-block { margin: 2px 0 12px; }
+      .progress-track {
+        position: relative;
+        height: 16px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        overflow: visible;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--track);
+        border-radius: 999px;
+        transition: width .12s linear;
+      }
+      .progress-goal {
+        position: absolute;
+        top: -7px;
+        right: -2px;
+        font-size: 20px;
+        line-height: 1;
+      }
+      .progress-note {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--ink-soft);
+        margin-top: 5px;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      /* stage */
+      .stage {
+        position: relative;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        background: #aee2f5;
+      }
+      canvas { display: block; width: 100%; height: auto; }
+
+      .banner {
+        position: absolute;
+        left: 50%;
+        top: 12px;
+        transform: translateX(-50%) translateY(-8px);
+        background: var(--ink);
+        color: var(--bg);
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: clamp(15px, 4vw, 21px);
+        padding: 8px 18px;
+        border-radius: 999px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .18s ease, transform .18s ease;
+        max-width: 94%;
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
+      .banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+      .commentary {
+        min-height: 28px;
+        margin: 10px 2px 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .commentary .who { color: var(--teal); margin-right: 6px; }
+
+      /* controls */
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        margin-top: 12px;
+        align-items: stretch;
+      }
+      .btn {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        border: none;
+        cursor: pointer;
+        border-radius: 14px;
+        padding: 12px 18px;
+        font-size: 17px;
+        color: var(--ink);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .btn:active { transform: translateY(2px); }
+      .btn:disabled { opacity: .45; cursor: default; transform: none; }
+      .btn-run {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent-dark);
+        font-size: clamp(22px, 6vw, 30px);
+        padding: 16px 10px;
+        letter-spacing: .06em;
+      }
+      .btn-run small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .02em; opacity: .9; margin-top: 2px; }
+      .btn-run:active { background: var(--accent-dark); }
+      .side-btns { display: flex; flex-direction: column; gap: 10px; }
+      .side-btns .btn { flex: 1; min-width: 118px; }
+
+      .howto {
+        margin-top: 18px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px 16px;
+        box-shadow: var(--shadow);
+      }
+      .howto h2 {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-size: 17px;
+        font-weight: 900;
+        margin: 0 0 8px;
+      }
+      .howto ul { margin: 0; padding-left: 20px; line-height: 1.85; font-size: 14px; color: var(--ink-soft); }
+      .howto ul strong { color: var(--ink); }
+      kbd {
+        font-family: inherit;
+        font-weight: 700;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-bottom-width: 3px;
+        border-radius: 6px;
+        padding: 0 7px;
+        font-size: 13px;
+        color: var(--ink);
+      }
+
+      /* goal overlay */
+      .overlay {
+        position: absolute;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(20, 14, 8, .55);
+        padding: 16px;
+      }
+      .overlay.show { display: flex; }
+      .goal-card {
+        background: var(--panel);
+        color: var(--ink);
+        border-radius: 18px;
+        padding: 24px 22px 20px;
+        text-align: center;
+        max-width: 420px;
+        width: 100%;
+        box-shadow: 0 18px 40px rgba(0,0,0,.35);
+      }
+      .goal-card .flag { font-size: 44px; line-height: 1; }
+      .goal-card h2 {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 30px;
+        margin: 8px 0 4px;
+      }
+      .goal-card p { margin: 0 0 14px; color: var(--ink-soft); font-size: 14px; line-height: 1.7; }
+      .goal-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .goal-stats .gs {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px 6px;
+      }
+      .goal-stats .gs .l { font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+      .goal-stats .gs .v { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 21px; }
+      .btn-again {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent-dark);
+        width: 100%;
+        font-size: 19px;
+        padding: 14px;
+      }
+
+      footer { margin-top: 22px; font-size: 12px; color: var(--ink-soft); text-align: center; }
+
+      @media (max-width: 520px) {
+        .hud { grid-template-columns: repeat(2, 1fr); }
+        .controls { grid-template-columns: 1fr; }
+        .side-btns { flex-direction: row; }
+        .side-btns .btn { min-width: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <p class="series">クソゲーの館 第6号</p>
+        <h1>ゴールが逃げるマラソン</h1>
+        <p class="lead">ゴールは<strong>500m</strong>先のはず。でも近づくと、ゴールが少しだけ後ろに下がります。……ただ、下がるのにも限界があるみたいです。<strong>走り続ければ、必ずゴールできます。</strong></p>
+      </header>
+
+      <div class="hud" aria-live="polite">
+        <div class="stat">
+          <div class="label">走った距離</div>
+          <div class="value"><span id="hud-dist">0</span><small>m</small></div>
+        </div>
+        <div class="stat goal">
+          <div class="label">ゴールまで</div>
+          <div class="value"><span id="hud-left">500</span><small>m</small></div>
+        </div>
+        <div class="stat">
+          <div class="label">タイム</div>
+          <div class="value" id="hud-time">0:00.0</div>
+        </div>
+        <div class="stat">
+          <div class="label">ゴールが逃げた回数</div>
+          <div class="value"><span id="hud-esc">0</span><small>回</small></div>
+        </div>
+      </div>
+
+      <div class="progress-block">
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+          <div class="progress-goal" aria-hidden="true">🏁</div>
+        </div>
+        <div class="progress-note">
+          <span id="progress-start">スタート 0m</span>
+          <span id="progress-goal-label">ゴール 500m（のはず）</span>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <canvas id="game" width="880" height="420"></canvas>
+        <div class="banner" id="banner"></div>
+        <div class="overlay" id="overlay">
+          <div class="goal-card">
+            <div class="flag" aria-hidden="true">🏁</div>
+            <h2>ゴール！</h2>
+            <p>逃げるゴールについに追いつきました。<br />ゴールはもう逃げません。おつかれさまでした。</p>
+            <div class="goal-stats">
+              <div class="gs"><div class="l">タイム</div><div class="v" id="goal-time">0:00.0</div></div>
+              <div class="gs"><div class="l">走った距離</div><div class="v"><span id="goal-dist">0</span>m</div></div>
+              <div class="gs"><div class="l">連打した回数</div><div class="v"><span id="goal-taps">0</span>回</div></div>
+              <div class="gs"><div class="l">ゴールが逃げた回数</div><div class="v"><span id="goal-esc">0</span>回</div></div>
+            </div>
+            <button class="btn btn-again" id="btn-again" type="button">もう一度走る</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="commentary"><span class="who">実況</span><span id="commentary">スタートボタンを押して、号砲を待ちましょう。</span></p>
+
+      <div class="controls">
+        <button class="btn btn-run" id="btn-run" type="button" disabled>走る！<small>連打で加速（タップ / クリック）</small></button>
+        <div class="side-btns">
+          <button class="btn" id="btn-start" type="button">▶ スタート</button>
+          <button class="btn" id="btn-restart" type="button">↺ リスタート</button>
+        </div>
+      </div>
+
+      <section class="howto">
+        <h2>遊び方</h2>
+        <ul>
+          <li><strong>走る操作：</strong>「走る！」ボタンを連打するか、キーボードの <kbd>→</kbd> <kbd>←</kbd> <kbd>スペース</kbd> のどれかを連打してください。押すたびに加速します。</li>
+          <li><strong>ゴールの仕掛け：</strong>ゴールに近づくと、ゴールが少しだけ後ろに下がります。ただし下がるのは<strong>3回まで</strong>。4回目に近づいたときは、もう逃げません。</li>
+          <li><strong>約束：</strong>障害物も制限時間もありません。連打を続ければ、誰でも必ずゴールできます。</li>
+        </ul>
+      </section>
+
+      <footer>クソゲーの館 第6号「ゴールが逃げるマラソン」</footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var canvas = document.getElementById("game");
+        var ctx = canvas.getContext("2d");
+        var W = canvas.width, H = canvas.height;
+        var GROUND_Y = 336;
+
+        var hudDist = document.getElementById("hud-dist");
+        var hudLeft = document.getElementById("hud-left");
+        var hudTime = document.getElementById("hud-time");
+        var hudEsc = document.getElementById("hud-esc");
+        var fill = document.getElementById("progress-fill");
+        var goalLabel = document.getElementById("progress-goal-label");
+        var banner = document.getElementById("banner");
+        var commentary = document.getElementById("commentary");
+        var overlay = document.getElementById("overlay");
+        var btnRun = document.getElementById("btn-run");
+        var btnStart = document.getElementById("btn-start");
+        var btnRestart = document.getElementById("btn-restart");
+        var btnAgain = document.getElementById("btn-again");
+
+        // ゴールの逃げ方: 500m → +50 → +40 → +30 = 最終 620m。3回逃げたら終わり。
+        var ESCAPES = [50, 40, 30];
+        var START_GOAL = 500;
+
+        var state; // "ready" | "running" | "finished"
+        var dist, speed, goalDist, escCount, taps;
+        var startTime, elapsed, lastTs;
+        var goalSlide; // ゴールが逃げる演出の進み具合 0..1（進んでいないときは1）
+        var goalSlideFrom;
+        var lastEscapeAt = -10000;
+        var bannerTimer = null;
+        var saidFlags;
+
+        var LINES = [
+          { at: 50,  text: "いいペースです。ゴールはまだ500m先のはずです。" },
+          { at: 150, text: "順調です。このままいけば、すぐゴール……のはずでした。" },
+          { at: 300, text: "折り返し地点はとっくに過ぎました。たぶん。" },
+          { at: 450, text: "ゴールが見えてきました！　あと少しです！" },
+          { at: 560, text: "まだ走ります。ゴールも意地を見せています。" },
+          { at: 600, text: "もうゴールは逃げ場を失っています。あと少し！" }
+        ];
+        var ESCAPE_LINES = [
+          "ゴールが逃げました！　あと50m先に下がりました。（1回目）",
+          "また逃げました！　あと40m先です。ゴール、足が速い。（2回目）",
+          "また逃げました！　あと30m先です。でも、ゴールの息が上がってきました。（3回目）"
+        ];
+
+        function reset() {
+          state = "ready";
+          dist = 0; speed = 0;
+          goalDist = START_GOAL;
+          escCount = 0; taps = 0;
+          elapsed = 0; startTime = 0; lastTs = 0;
+          goalSlide = 1; goalSlideFrom = goalDist;
+          lastEscapeAt = -10000;
+          saidFlags = {};
+          overlay.classList.remove("show");
+          btnRun.disabled = true;
+          btnStart.disabled = false;
+          btnStart.textContent = "▶ スタート";
+          setCommentary("スタートボタンを押して、号砲を待ちましょう。");
+          hideBanner();
+          updateHud(0);
+        }
+
+        function setCommentary(text) { commentary.textContent = text; }
+
+        function showBanner(text, ms) {
+          banner.textContent = text;
+          banner.classList.add("show");
+          if (bannerTimer) clearTimeout(bannerTimer);
+          bannerTimer = setTimeout(hideBanner, ms || 2200);
+        }
+        function hideBanner() { banner.classList.remove("show"); }
+
+        function fmtTime(ms) {
+          var t = Math.max(0, ms) / 1000;
+          var m = Math.floor(t / 60);
+          var s = t - m * 60;
+          var sStr = (s < 10 ? "0" : "") + s.toFixed(1);
+          return m + ":" + sStr;
+        }
+
+        function updateHud(now) {
+          hudDist.textContent = Math.floor(dist);
+          hudLeft.textContent = Math.max(0, Math.ceil(goalDist - dist));
+          hudTime.textContent = fmtTime(state === "running" ? (now - startTime) : elapsed);
+          hudEsc.textContent = escCount;
+          fill.style.width = Math.min(100, (dist / goalDist) * 100) + "%";
+          goalLabel.textContent = "ゴール " + goalDist + "m" + (escCount >= ESCAPES.length ? "（もう逃げない）" : "（のはず）");
+        }
+
+        // ---- サウンド（小さな電子音だけ。失敗しても無視） ----
+        var audioCtx = null;
+        function beep(freq, dur, type, vol, when) {
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var t0 = audioCtx.currentTime + (when || 0);
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = type || "square";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(vol || 0.05, t0);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(t0); osc.stop(t0 + dur + 0.02);
+          } catch (e) { /* 音が出なくてもゲームは続く */ }
+        }
+        function sndStep() { beep(180 + Math.random() * 60, 0.05, "square", 0.02); }
+        function sndEscape() { beep(300, 0.12, "sawtooth", 0.05); beep(420, 0.12, "sawtooth", 0.05, 0.1); beep(560, 0.16, "sawtooth", 0.05, 0.2); }
+        function sndWhistle() { beep(1200, 0.25, "sine", 0.06); }
+        function sndGoal() {
+          var notes = [523, 659, 784, 1047];
+          for (var i = 0; i < notes.length; i++) beep(notes[i], 0.22, "triangle", 0.07, i * 0.13);
+        }
+
+        // ---- 操作 ----
+        function dash() {
+          if (state !== "running") return;
+          taps++;
+          speed = Math.min(speed + 3.4, 20); // 1回の連打で加速、上限あり
+          sndStep();
+        }
+
+        function startRace() {
+          if (state === "running") return;
+          reset();
+          state = "running";
+          startTime = performance.now();
+          lastTs = startTime;
+          btnRun.disabled = false;
+          btnStart.disabled = true;
+          btnStart.textContent = "走行中…";
+          setCommentary("号砲が鳴りました！　連打して走りましょう！");
+          showBanner("スタート！", 1200);
+          sndWhistle();
+          btnRun.focus({ preventScroll: true });
+        }
+
+        function finishRace(now) {
+          state = "finished";
+          elapsed = now - startTime;
+          speed = 0;
+          btnRun.disabled = true;
+          btnStart.disabled = false;
+          btnStart.textContent = "▶ スタート";
+          document.getElementById("goal-time").textContent = fmtTime(elapsed);
+          document.getElementById("goal-dist").textContent = Math.floor(dist);
+          document.getElementById("goal-taps").textContent = taps;
+          document.getElementById("goal-esc").textContent = escCount;
+          overlay.classList.add("show");
+          setCommentary("ゴール！　逃げるゴールに、ついに追いつきました。");
+          sndGoal();
+          updateHud(now);
+        }
+
+        function triggerEscape(now) {
+          var add = ESCAPES[escCount];
+          goalSlideFrom = goalDist;
+          goalDist += add;
+          escCount++;
+          goalSlide = 0;
+          lastEscapeAt = now;
+          showBanner("ゴールが逃げた！ +" + add + "m", 2400);
+          setCommentary(ESCAPE_LINES[escCount - 1] + (escCount >= ESCAPES.length ? " 次はもう逃げません！" : ""));
+          sndEscape();
+        }
+
+        btnRun.addEventListener("pointerdown", function (e) { e.preventDefault(); dash(); });
+        btnStart.addEventListener("click", startRace);
+        btnRestart.addEventListener("click", function () { reset(); setCommentary("リスタートしました。スタートボタンを押してください。"); });
+        btnAgain.addEventListener("click", startRace);
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === " ") {
+            e.preventDefault();
+            dash(); // 押しっぱなしの自動リピートでも進む
+          }
+          if (e.key === "Enter" && state !== "running") startRace();
+        });
+
+        // ---- メインループ ----
+        function loop(now) {
+          requestAnimationFrame(loop);
+          if (state === "running") {
+            var dt = Math.min(0.05, (now - lastTs) / 1000);
+            lastTs = now;
+            // 速度は少しずつ落ちる。連打し続ければ速いまま。
+            speed *= Math.pow(0.6, dt);
+            if (speed < 0.02) speed = 0;
+            dist += speed * dt;
+
+            // 実況ライン（ゴールが逃げた直後は、その実況を優先する）
+            for (var i = 0; i < LINES.length; i++) {
+              if (dist >= LINES[i].at && !saidFlags[i] && now - lastEscapeAt > 3500) {
+                saidFlags[i] = true;
+                setCommentary(LINES[i].text);
+              }
+            }
+
+            // ゴールが逃げる判定：ゴールまで15m以内に近づいたら
+            if (escCount < ESCAPES.length && dist >= goalDist - 15) {
+              triggerEscape(now);
+            } else if (dist >= goalDist) {
+              finishRace(now);
+              draw(now);
+              return;
+            }
+            updateHud(now);
+          }
+          if (goalSlide < 1) goalSlide = Math.min(1, goalSlide + 0.03);
+          draw(now);
+        }
+
+        // ---- 描画 ----
+        var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+        function draw(now) {
+          var sky = dark ? "#20344d" : "#aee2f5";
+          var skyFar = dark ? "#2c4a68" : "#d8f3fd";
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, W, H);
+
+          // 太陽 / 月
+          ctx.fillStyle = dark ? "#f5ead9" : "#ffd94d";
+          ctx.beginPath(); ctx.arc(W - 90, 62, 28, 0, Math.PI * 2); ctx.fill();
+
+          // 雲（ゆっくり流れる＋走る速度で流れる）
+          ctx.fillStyle = dark ? "rgba(255,255,255,.25)" : "rgba(255,255,255,.9)";
+          var cloudOff = (dist * 6 + now * 0.008) % (W + 240);
+          for (var c = 0; c < 3; c++) {
+            var cx = W - ((cloudOff + c * 330) % (W + 240)) + 120;
+            var cy = 44 + c * 34;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+            ctx.arc(cx + 22, cy + 4, 14, 0, Math.PI * 2);
+            ctx.arc(cx - 22, cy + 5, 13, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 遠くの山
+          ctx.fillStyle = skyFar;
+          ctx.beginPath();
+          ctx.moveTo(0, GROUND_Y);
+          for (var mx = 0; mx <= W; mx += 40) {
+            var off = (dist * 10) % 80;
+            ctx.lineTo(mx, GROUND_Y - 60 - Math.abs(Math.sin((mx + off) * 0.02)) * 46);
+          }
+          ctx.lineTo(W, GROUND_Y); ctx.closePath(); ctx.fill();
+
+          // 地面とトラック
+          ctx.fillStyle = dark ? "#5d7a43" : "#7cb350";
+          ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+          ctx.fillStyle = dark ? "#8a4630" : "#c65b3f";
+          ctx.fillRect(0, GROUND_Y + 14, W, 58);
+          ctx.strokeStyle = "rgba(255,255,255,.75)";
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(0, GROUND_Y + 14); ctx.lineTo(W, GROUND_Y + 14); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, GROUND_Y + 72); ctx.lineTo(W, GROUND_Y + 72); ctx.stroke();
+
+          // レーンの白線（距離で流れる）
+          ctx.fillStyle = "rgba(255,255,255,.85)";
+          var pxPerM = 22; // 画面上 1m = 22px
+          var laneOff = (dist * pxPerM) % 56;
+          for (var lx = -laneOff; lx < W; lx += 56) {
+            ctx.fillRect(lx, GROUND_Y + 41, 30, 5);
+          }
+
+          // 距離標識（50mごと）
+          drawSigns(pxPerM);
+
+          // ゴールゲート
+          drawGoal(pxPerM, now);
+
+          // ランナー
+          drawRunner(now);
+
+          // スタートライン（最初だけ）
+          if (dist < 12) {
+            var sx = 130 - dist * pxPerM;
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(sx, GROUND_Y + 10, 6, 66);
+            ctx.fillStyle = dark ? "#f5ead9" : "#2b2118";
+            ctx.font = "700 13px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("スタート", sx + 3, GROUND_Y + 96);
+          }
+        }
+
+        function worldToScreenX(worldDist, pxPerM) {
+          // ランナーは画面左から130pxの位置。カメラはランナーに追随。
+          return 130 + (worldDist - dist) * pxPerM;
+        }
+
+        function drawSigns(pxPerM) {
+          ctx.textAlign = "center";
+          var first = Math.floor(dist / 50) * 50;
+          for (var m = first; m <= dist + 60; m += 50) {
+            if (m <= 0) continue;
+            var x = worldToScreenX(m, pxPerM);
+            if (x < -60 || x > W + 60) continue;
+            ctx.fillStyle = "#8a6d3b";
+            ctx.fillRect(x - 3, GROUND_Y - 46, 6, 60);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(x - 30, GROUND_Y - 78, 60, 34);
+            ctx.strokeStyle = "#8a6d3b"; ctx.lineWidth = 2;
+            ctx.strokeRect(x - 30, GROUND_Y - 78, 60, 34);
+            ctx.fillStyle = "#2b2118";
+            ctx.font = "900 15px 'Zen Maru Gothic', sans-serif";
+            ctx.fillText(m + "m", x, GROUND_Y - 56);
+          }
+        }
+
+        function drawGoal(pxPerM, now) {
+          // 逃げ演出中はゴール位置を補間する
+          var shownGoal = goalSlide < 1
+            ? goalSlideFrom + (goalDist - goalSlideFrom) * easeOut(goalSlide)
+            : goalDist;
+          var x = worldToScreenX(shownGoal, pxPerM);
+          if (x < -140 || x > W + 140) return;
+
+          var hop = goalSlide < 1 ? Math.sin(goalSlide * Math.PI) * 16 : 0;
+          var gy = GROUND_Y - hop;
+
+          // 柱
+          ctx.fillStyle = "#e4572e";
+          ctx.fillRect(x - 52, gy - 118, 10, 132);
+          ctx.fillRect(x + 42, gy - 118, 10, 132);
+          // 横断幕
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(x - 52, gy - 118, 104, 30);
+          ctx.strokeStyle = "#e4572e"; ctx.lineWidth = 2;
+          ctx.strokeRect(x - 52, gy - 118, 104, 30);
+          ctx.fillStyle = "#c7431f";
+          ctx.font = "900 17px 'Zen Maru Gothic', sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("ゴール", x, gy - 96);
+          // チェッカーテープ
+          for (var i = 0; i < 8; i++) {
+            ctx.fillStyle = i % 2 ? "#2b2118" : "#ffffff";
+            ctx.fillRect(x - 52 + i * 13, gy - 84, 13, 10);
+          }
+          // 逃げているときの土ぼこり
+          if (goalSlide < 1) {
+            ctx.fillStyle = "rgba(180,150,110,.55)";
+            for (var d = 0; d < 5; d++) {
+              ctx.beginPath();
+              ctx.arc(x - 60 - d * 12, GROUND_Y + 6 - (d % 3) * 6, 7 - d * 0.8, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          // ゴールまでの距離表示
+          ctx.fillStyle = dark ? "#f5ead9" : "#2b2118";
+          ctx.font = "700 13px sans-serif";
+          var left = Math.max(0, Math.ceil(goalDist - dist));
+          ctx.fillText("あと " + left + "m", x, gy - 128);
+        }
+
+        function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+        function drawRunner(now) {
+          var x = 130, baseY = GROUND_Y + 46;
+          var running = state === "running" && speed > 0.3;
+          var phase = running ? dist * 2.6 : 0;
+          var bob = running ? Math.abs(Math.sin(phase)) * 5 : Math.sin(now * 0.002) * 1.5;
+          var y = baseY - bob;
+
+          ctx.lineCap = "round";
+          // 脚
+          ctx.strokeStyle = "#274690";
+          ctx.lineWidth = 7;
+          var legSwing = running ? Math.sin(phase) * 17 : 0;
+          ctx.beginPath(); ctx.moveTo(x, y - 34); ctx.lineTo(x + legSwing, y - 16); ctx.lineTo(x + legSwing + 6, y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x, y - 34); ctx.lineTo(x - legSwing, y - 16); ctx.lineTo(x - legSwing + 8, y); ctx.stroke();
+          // 体
+          ctx.strokeStyle = "#e4572e";
+          ctx.lineWidth = 9;
+          ctx.beginPath(); ctx.moveTo(x, y - 34); ctx.lineTo(x + 5, y - 62); ctx.stroke();
+          // 腕
+          ctx.strokeStyle = "#f2a007";
+          ctx.lineWidth = 6;
+          var armSwing = running ? Math.sin(phase) * 13 : 3;
+          ctx.beginPath(); ctx.moveTo(x + 5, y - 58); ctx.lineTo(x + 5 - armSwing, y - 42); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x + 5, y - 58); ctx.lineTo(x + 5 + armSwing, y - 44); ctx.stroke();
+          // 頭
+          ctx.fillStyle = "#f7cfa5";
+          ctx.beginPath(); ctx.arc(x + 9, y - 72, 11, 0, Math.PI * 2); ctx.fill();
+          // ハチマキ
+          ctx.fillStyle = "#e4572e";
+          ctx.fillRect(x - 2, y - 79, 22, 5);
+          ctx.fillRect(x - 8, y - 79 + Math.sin(now * 0.01) * 1.5, 7, 4);
+          // 汗（速いとき）
+          if (running && speed > 8) {
+            ctx.fillStyle = "rgba(90,170,230,.85)";
+            ctx.beginPath(); ctx.arc(x - 8, y - 66, 3, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(x - 14, y - 58, 2.4, 0, Math.PI * 2); ctx.fill();
+          }
+          // 走行中の土ぼこり
+          if (running) {
+            ctx.fillStyle = "rgba(180,150,110,.4)";
+            ctx.beginPath(); ctx.arc(x - 18, baseY + 4, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(x - 30, baseY + 7, 4, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        reset();
+        requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>

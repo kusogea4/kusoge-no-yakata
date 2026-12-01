@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>ミリオンライブ ヒント当てゲーム</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      :root{
+        --bg:#f7f5f2; --surface:#ffffff; --surface2:#f1ede8; --ink:#2b2430; --ink2:#5d5464;
+        --line:#e2d9e0; --pink:#e0528a; --pink-soft:#fdeef4; --blue:#3f74c9; --blue-soft:#eaf1fd;
+        --amber:#d98a16; --amber-soft:#fdf3e0; --good:#1d8a56; --good-soft:#e6f6ee; --bad:#c93a3a; --bad-soft:#fdecec;
+        --shadow:0 2px 10px rgba(60,30,60,.08);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#17141c; --surface:#221e2b; --surface2:#2b2637; --ink:#f2edf5; --ink2:#bdb2c6;
+          --line:#3d3549; --pink:#f07cab; --pink-soft:#3a2432; --blue:#7ba7e8; --blue-soft:#24334d;
+          --amber:#eda93f; --amber-soft:#3d3018; --good:#4cc084; --good-soft:#1e3a2c; --bad:#f07a7a; --bad-soft:#422525;
+          --shadow:0 2px 10px rgba(0,0,0,.35);
+        }
+      }
+      *{box-sizing:border-box}
+      body{margin:0;background:var(--bg);color:var(--ink);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;
+        line-height:1.65;-webkit-text-size-adjust:100%}
+      .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+      h1{font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+        font-size:clamp(24px,5vw,36px);line-height:1.3;margin:6px 0 8px;letter-spacing:.02em}
+      h1 .accent{color:var(--pink)}
+      .lead{color:var(--ink2);margin:0 0 18px;font-size:15px;max-width:46em}
+      .lead strong{color:var(--ink)}
+      /* stats */
+      .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 16px}
+      .stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow)}
+      .stat .label{font-size:12px;color:var(--ink2);letter-spacing:.06em}
+      .stat .value{font-size:24px;font-weight:800;line-height:1.25}
+      .stat .value small{font-size:13px;font-weight:600;color:var(--ink2)}
+      /* layout */
+      .layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+      @media (max-width:820px){.layout{grid-template-columns:1fr}}
+      .panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+      .panel h2{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+      .panel h2::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--pink);flex:none}
+      .panel.answers h2::before{background:var(--blue)}
+      /* hint area */
+      .btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;border-radius:12px;
+        padding:12px 20px;min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+      .btn-hint{background:var(--pink);color:#fff;width:100%;font-size:18px;box-shadow:0 4px 14px rgba(224,82,138,.35)}
+      .btn-hint:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+      .btn-again{background:var(--surface2);color:var(--ink);border:1px solid var(--line);width:100%;margin-top:12px;font-size:16px}
+      .btn-again.primary{background:var(--good);color:#fff;border-color:transparent}
+      .latest{margin-top:16px;background:var(--pink-soft);border-radius:12px;padding:16px;min-height:96px}
+      .latest .no{font-size:12px;font-weight:800;color:var(--pink);letter-spacing:.08em}
+      .latest .text{font-size:19px;font-weight:700;line-height:1.55;margin-top:2px}
+      .latest.empty{background:var(--surface2)}
+      .latest.empty .text{font-size:15px;font-weight:600;color:var(--ink2)}
+      .feedback{margin-top:12px;border-radius:12px;padding:12px 14px;font-weight:700;display:none}
+      .feedback.show{display:block}
+      .feedback.bad{background:var(--bad-soft);color:var(--bad)}
+      .feedback.good{background:var(--good-soft);color:var(--good);font-size:17px}
+      .feedback.info{background:var(--blue-soft);color:var(--blue)}
+      .hintlist-head{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 8px}
+      .hintlist-head h3{font-size:15px;margin:0}
+      .hintlist-head span{font-size:12px;color:var(--ink2)}
+      ol.hints{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+      ol.hints li{background:var(--surface2);border-radius:10px;padding:8px 12px;font-size:14px;display:flex;gap:10px}
+      ol.hints li .n{font-weight:800;color:var(--pink);flex:none;min-width:2em}
+      ol.hints li.newest{outline:2px solid var(--pink);outline-offset:-2px}
+      .hints-empty{color:var(--ink2);font-size:14px;background:var(--surface2);border-radius:10px;padding:10px 12px}
+      /* answers */
+      .group{margin-bottom:16px}
+      .group:last-child{margin-bottom:0}
+      .group-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin:0 0 8px}
+      .group-head .dot{width:11px;height:11px;border-radius:3px;flex:none}
+      .group-head .count{font-weight:600;color:var(--ink2);font-size:12px}
+      .g-princess .dot{background:var(--pink)} .g-fairy .dot{background:var(--blue)} .g-angel .dot{background:var(--amber)}
+      .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+      .name-btn{appearance:none;cursor:pointer;font:inherit;text-align:left;background:var(--surface);
+        border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:52px;line-height:1.3;width:100%}
+      .name-btn .nm{display:block;font-weight:700;font-size:14.5px}
+      .name-btn .rd{display:block;font-size:11px;color:var(--ink2)}
+      .name-btn:hover{border-color:var(--pink)}
+      .name-btn:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+      .name-btn.wrong{opacity:.45;text-decoration:line-through;cursor:not-allowed;background:var(--bad-soft)}
+      .name-btn.correct{border-color:var(--good);background:var(--good-soft);opacity:1;text-decoration:none}
+      .name-btn:disabled{cursor:not-allowed}
+      .note{font-size:12.5px;color:var(--ink2);margin-top:14px}
+      /* reveal (tachie on correct) */
+      .reveal{display:none;margin-top:14px;background:var(--good-soft);border-radius:14px;padding:16px;text-align:center}
+      .reveal.show{display:block}
+      .reveal .r-label{font-size:12px;font-weight:800;color:var(--good);letter-spacing:.08em}
+      .reveal .r-name{font-size:22px;font-weight:800;margin-top:2px}
+      .reveal .r-name small{font-size:13px;font-weight:600;color:var(--ink2);margin-left:6px}
+      .reveal figure{margin:12px auto 0;max-width:300px;background:var(--surface);border-radius:12px;padding:10px}
+      .reveal figure img{width:100%;height:auto;max-height:420px;object-fit:contain;display:block;margin:0 auto}
+      .reveal figcaption{font-size:12px;color:var(--ink2);margin-top:8px}
+      @keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+      .latest.pop{animation:pop .3s ease}
+      @media (prefers-reduced-motion: reduce){.latest.pop{animation:none}}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>ミリオンライブ <span class="accent">ヒント当てゲーム</span></h1>
+      <p class="lead">
+        AIが、ミリオンライブの39人の中から<strong>1人を秘密に想像</strong>しています。
+        「次のヒント」を押すたびに、その人のヒントが1つずつ、ランダムに表示されます（全部で50個まで）。
+        分かったら、右の名前一覧から選んで回答してください。
+        <strong>ヒントを何個で当てられるか</strong>、挑戦してみましょう。
+      </p>
+      <p class="note" style="margin:-6px 0 18px">※ 雰囲気のヒントは、AIが立ち絵から想像したものです。実際の性格や設定とは異なる場合があります。</p>
+
+      <div class="stats" role="status" aria-label="現在のスコア">
+        <div class="stat"><div class="label">ヒント</div><div class="value"><span id="statHint">0</span><small> / 50 個</small></div></div>
+        <div class="stat"><div class="label">回答</div><div class="value"><span id="statAnswer">0</span><small> 回</small></div></div>
+        <div class="stat"><div class="label">状態</div><div class="value" id="statState" style="font-size:19px;padding-top:4px">挑戦中</div></div>
+      </div>
+
+      <div class="layout">
+        <section class="panel" aria-label="ヒント">
+          <h2>ヒント</h2>
+          <button class="btn btn-hint" id="btnHint" type="button">💡 次のヒント</button>
+          <div class="latest empty" id="latestBox">
+            <div class="no"><span id="latestNo">まだヒントはありません</span></div>
+            <div class="text" id="latestText">ボタンを押すと、想像しているアイドルのヒントが出ます。</div>
+          </div>
+          <div class="feedback" id="feedback" role="status"></div>
+          <div class="reveal" id="revealBox">
+            <div class="r-label">正解のアイドル</div>
+            <div class="r-name"><span id="revealName"></span><small id="revealReading"></small></div>
+            <figure>
+              <img id="revealImg" src="" alt="" />
+              <figcaption id="revealCaption"></figcaption>
+            </figure>
+          </div>
+          <button class="btn btn-again" id="btnAgain" type="button">🔄 もう一度遊ぶ（別の1人を想像し直す）</button>
+
+          <div class="hintlist-head">
+            <h3>出たヒント一覧</h3>
+            <span id="hintRemain">残り 50 個</span>
+          </div>
+          <div class="hints-empty" id="hintsEmpty">まだヒントは出ていません。</div>
+          <ol class="hints" id="hintList"></ol>
+        </section>
+
+        <section class="panel answers" aria-label="回答">
+          <h2>回答する（39人から選ぶ）</h2>
+          <div id="answerArea"></div>
+          <p class="note">名前をタップすると、その場で回答になります。間違えても、ヒントを続けて聞けます。間違えた名前は選べなくなります。</p>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      // ===== データ =====
+      // c:髪の色 l:髪の長さ s:髪型 x:髪の質感 b:前髪 e:目の色 a:髪飾り f:表情 g:シルエット v:雰囲気(8) extra:その人だけの見た目特徴
+      var IDOLS = [
+      // ---------- Princess ----------
+      {n:"春日未来",y:"かすが みらい",t:"P",img:"mirai",c:"明るい茶色",l:"腰まで届くロング",s:"ストレートのロングヘア",x:"まっすぐでさらさらな",b:"切りそろえられたまっすぐな前髪です",e:"茶色",a:"目立つものはつけていません",f:"明るい笑顔",g:"すらっとした",extra:"",v:["元気いっぱいで明るい","前向きで一生懸命な","親しみやすい","笑顔がまぶしい","素直でまっすぐな","場を明るくする","夢に向かって突き進むような","誰にでも分け隔てない"]},
+      {n:"田中琴葉",y:"たなか ことは",t:"P",img:"kotoha",c:"黒に近いダークブラウン",l:"腰まで届くロング",s:"ストレートのロングヘア",x:"まっすぐでつやのある",b:"切りそろえられたまっすぐな前髪です",e:"茶色",a:"目立つものはつけていません",f:"真剣で凛とした表情",g:"すらっとした",extra:"",v:["真面目でしっかり者な","凛として頼りがいのある","努力家な","少し照れ屋な","品のある","芯の強い","落ち着いた","責任感の強い"]},
+      {n:"佐竹美奈子",y:"さたけ みなこ",t:"P",img:"minako",c:"茶色",l:"肩にかかるセミロング",s:"ゆるくウェーブしたセミロング",x:"ふんわりと波打つ",b:"自然に流した前髪です",e:"茶色",a:"目立つものはつけていません",f:"穏やかで優しい笑顔",g:"ふんわりとした",extra:"",v:["面倒見のよいお姉さんな","穏やかで包容力のある","家庭的で温かい","ほんわかした","頼れる","優しく見守るような","安心感のある","ほっとする"]},
+      {n:"徳川まつり",y:"とくがわ まつり",t:"P",img:"matsuri",c:"明るい金色",l:"腰まで届くロング",s:"ふんわり巻いたロングヘア",x:"くるくると巻いた華やかな",b:"ふんわりと分けた前髪です",e:"青緑色",a:"小さな冠のような飾りがついています",f:"お姫様のような上品な笑顔",g:"華やかで優雅な",extra:"",v:["お姫様のような","優雅で気品のある","夢見がちな","ふわふわと可憐な","華やかな","愛らしい","ロマンチックな","高貴な"]},
+      {n:"七尾百合子",y:"ななお ゆりこ",t:"P",img:"yuriko",c:"黒色",l:"腰まで届くロング",s:"ストレートのロングヘア",x:"まっすぐでさらさらな",b:"切りそろえられたまっすぐな前髪です",e:"紫色",a:"細いカチューシャがついています",f:"物静かで知的な表情",g:"すらっとした",extra:"",v:["本が好きそうな知的な","物静かで落ち着いた","想像力豊かな","少し夢見がちな","真面目な","繊細な","静かに微笑むような","ミステリアスな"]},
+      {n:"高山紗代子",y:"たかやま さよこ",t:"P",img:"sayoko",c:"黒色",l:"背中まで届くロング",s:"高めのポニーテール",x:"まっすぐでさらさらな",b:"切りそろえられたまっすぐな前髪です",e:"茶色",a:"髪を結ぶ飾りがついています",f:"真剣で凛とした表情",g:"凛とした",extra:"眼鏡をかけています",v:["真面目で努力家な","凛として凛々しい","正義感の強い","しっかり者な","少し頑固な","芯の強い","頼りがいのある","誠実な"]},
+      {n:"松田亜利沙",y:"まつだ ありさ",t:"P",img:"arisa",c:"ピンクがかった明るい茶色",l:"肩より下まで届く長さ",s:"低めのツインテール",x:"ふんわりと波打つ",b:"ふんわりと分けた前髪です",e:"茶色",a:"ツインテールにリボンがついています",f:"にこにこと愛らしい笑顔",g:"ふんわりとした",extra:"",v:["アイドルが大好きそうな","明るくて愛らしい","元気で素直な","夢見るような","親しみやすい","キラキラした","無邪気な","楽しそうな"]},
+      {n:"高坂海美",y:"こうさか うみ",t:"P",img:"umi",c:"茶色",l:"背中まで届くロング",s:"高めのポニーテール",x:"元気に揺れる",b:"元気に分けた前髪です",e:"茶色",a:"髪を結ぶ飾りがついています",f:"元気いっぱいの笑顔",g:"スポーティーで健康的な",extra:"",v:["スポーツ万能そうな","元気で活発な","明るくさわやかな","健康的でたくましい","前向きな","行動力のある","笑顔がはじけるような","頼もしい"]},
+      {n:"中谷育",y:"なかたに いく",t:"P",img:"iku",c:"黒に近いダークブラウン",l:"あごのあたりまでのショート",s:"おかっぱ風のボブ",x:"まっすぐでコンパクトな",b:"切りそろえられたまっすぐな前髪です",e:"茶色",a:"目立つものはつけていません",f:"無邪気で愛らしい表情",g:"小柄でコンパクトな",extra:"",v:["小柄で愛らしい","無邪気で元気な","甘えん坊な","一生懸命な","素直な","子どもらしく純粋な","明るい","人懐っこい"]},
+      {n:"エミリー スチュアート",y:"えみりー すちゅあーと",t:"P",img:"emily",c:"明るい金色",l:"腰まで届くロング",s:"ストレートのロングヘア",x:"まっすぐでつやのある",b:"切りそろえられたまっすぐな前髪です",e:"青色",a:"リボンの飾りがついています",f:"上品で穏やかな笑顔",g:"すらっと優雅な",extra:"",v:["外国のお嬢様のような","上品で礼儀正しい","日本文化が好きそうな","穏やかで優しい","凛とした","清楚な","真面目な","可憐な"]},
+      {n:"矢吹可奈",y:"やぶき かな",t:"P",img:"kana",c:"茶色",l:"あごのあたりまでのショート",s:"ふんわりしたショートボブ",x:"ふんわりと柔らかい",b:"ふんわりと分けた前髪です",e:"茶色",a:"目立つものはつけていません",f:"穏やかで優しい笑顔",g:"ふんわりとした",extra:"",v:["歌が好きそうな","穏やかで優しい","ほんわかした","素直で純粋な","一生懸命な","温かい","控えめな","癒し系な"]},
+      {n:"横山奈緒",y:"よこやま なお",t:"P",img:"nao",c:"赤みのある茶色",l:"肩より下まで届く長さ",s:"サイドテール（横結び）",x:"ふんわりと波打つ",b:"ふんわりと分けた前髪です",e:"茶色",a:"横で髪を結ぶ飾りがついています",f:"明るくて親しみやすい笑顔",g:"親しみやすい",extra:"",v:["明るくてノリのよい","親しみやすい","関西の女の子らしい賑やかな","笑顔の絶えない","元気な","フレンドリーな","場を盛り上げる","素直な"]},
+      {n:"福田のり子",y:"ふくだ のりこ",t:"P",img:"noriko",c:"黒に近いダークブラウン",l:"あごのあたりまでのショート",s:"さっぱりしたショートボブ",x:"まっすぐでさっぱりした",b:"自然に流した前髪です",e:"茶色",a:"目立つものはつけていません",f:"さわやかで凛とした表情",g:"さっぱりとした",extra:"",v:["さっぱりした性格そうな","凛としてかっこいい","スポーツが好きそうな","真面目な","頼りがいのある","さわやかな","芯の強い","ボーイッシュ寄りな"]},
+      // ---------- Fairy ----------
+      {n:"最上静香",y:"もがみ しずか",t:"F",img:"shizuka",c:"青みのある黒色",l:"腰まで届くロング",s:"ストレートのロングヘア",x:"まっすぐでつやのある",b:"切りそろえられたまっすぐな前髪です",e:"水色",a:"目立つものはつけていません",f:"クールで凛とした表情",g:"すらっとした",extra:"",v:["クールで凛とした","真面目でストイックな","歌に真剣そうな","芯の強い","少し近寄りがたい","凛々しい","誠実な","意志の強い"]},
+      {n:"所恵美",y:"ところ めぐみ",t:"F",img:"megumi",c:"明るい茶色",l:"背中まで届くロング",s:"ゆるくウェーブしたロングヘア",x:"ふんわりと大きく波打つ",b:"ふんわりと分けた前髪です",e:"茶色",a:"目立つものはつけていません",f:"明るく華やかな笑顔",g:"華やかで大人っぽい",extra:"",v:["明るく華やかな","ギャルっぽく元気な","フレンドリーな","ノリのよい","大人っぽい華やかさのある","自信のある","賑やかな","親しみやすい"]},
+      {n:"ロコ",y:"ろこ（はんだ ろこ）",t:"F",img:"roco",c:"くすみのある金色",l:"肩のあたりまでのミディアム",s:"ふんわりしたボブ気味のミディアム",x:"ふんわりと柔らかい",b:"ふんわりと分けた前髪です",e:"青緑色",a:"目立つものはつけていません",f:"不思議で個性的な表情",g:"個性的で不思議な",extra:"",v:["芸術家肌で個性的な","不思議な世界観のある","マイペースな","独特の感性を持つ","自由な","夢見がちな","ミステリアスな","クリエイティブな"]},
+      {n:"天空橋朋花",y:"てんくうばし ともか",t:"F",img:"tomoka",c:"明るい金色",l:"腰まで届くロング",s:"ふんわり巻いたロングヘア",x:"くるくると巻いた華やかな",b:"ふんわりと分けた前髪です",e:"青色",a:"リボンの飾りがついています",f:"自信に満ちたお嬢様の笑顔",g:"華やかで優雅な",extra:"",v:["高貴なお嬢様のような","自信に満ちた","優雅で気品のある","華やかな","堂々とした","少し高飛車な","凛とした","愛らしい"]},
+      {n:"北沢志保",y:"きたざわ しほ",t:"F",img:"shiho",c:"黒色",l:"腰まで届くロング",s:"ストレートのロングヘア",x:"まっすぐでつやのある",b:"切りそろえられたまっすぐな前髪です",e:"紫色",a:"目立つものはつけていません",f:"クールで少し寂しげな表情",g:"すらっとした",extra:"",v:["クールでミステリアスな","真面目で努力家な","少し寂しげな","芯の強い","近寄りがたい","凛とした","繊細な","意志の強い"]},
+      {n:"舞浜歩",y:"まいはま あゆむ",t:"F",img:"ayumu",c:"茶色",l:"背中まで届くロング",s:"ポニーテール",x:"元気に揺れる",b:"元気に分けた前髪です",e:"茶色",a:"髪を結ぶ飾りがついています",f:"明るく元気な笑顔",g:"活発で健康的な",extra:"",v:["ダンスが得意そうな","元気で活発な","明るい","一生懸命な","負けず嫌いな","さわやかな","行動力のある","前向きな"]},
+      {n:"二階堂千鶴",y:"にかいどう ちづる",t:"F",img:"chizuru",c:"黒に近いダークブラウン",l:"腰まで届くロング",s:"ゆるくウェーブしたロングヘア",x:"しっとりと大きく波打つ",b:"ふんわりと分けた前髪です",e:"紫がかった色",a:"目立つものはつけていません",f:"大人っぽく余裕のある微笑み",g:"大人っぽく優雅な",extra:"",v:["セレブのような優雅な","大人っぽく余裕のある","気品のある","華やかな","落ち着いた","上品な","ミステリアスな","凛とした"]},
+      {n:"真壁瑞希",y:"まかべ みずき",t:"F",img:"mizuki",c:"銀色に近い明るい灰色",l:"あごのあたりまでのショート",s:"さっぱりしたショートボブ",x:"まっすぐでさらさらな",b:"切りそろえられたまっすぐな前髪です",e:"紫色",a:"目立つものはつけていません",f:"静かで感情を抑えた表情",g:"静かでコンパクトな",extra:"",v:["静かでミステリアスな","感情をあまり表に出さない","クールな","物静かな","繊細な","不思議な","落ち着いた","マイペースな"]},
+      {n:"百瀬莉緒",y:"ももせ りお",t:"F",img:"rio",c:"黒色",l:"腰まで届くロング",s:"ゆるくウェーブしたロングヘア",x:"しっとりと大きく波打つ",b:"ふんわりと分けた前髪です",e:"赤みのある茶色",a:"目立つものはつけていません",f:"大人っぽく色気のある微笑み",g:"大人っぽく華やかな",extra:"",v:["大人っぽく色気のある","自信のある","華やかな","余裕のある","ミステリアスな","凛とした","美人で近寄りがたい","堂々とした"]},
+      {n:"永吉昴",y:"ながよし すばる",t:"F",img:"subaru",c:"茶色",l:"あごのあたりまでのショート",s:"さっぱりしたショートヘア",x:"元気でさっぱりした",b:"元気に分けた前髪です",e:"茶色",a:"目立つものはつけていません",f:"元気でさわやかな笑顔",g:"ボーイッシュで活発な",extra:"",v:["ボーイッシュで活発な","スポーツが好きそうな","元気でさわやかな","男の子のような","明るい","負けず嫌いな","行動力のある","素直な"]},
+      {n:"周防桃子",y:"すおう ももこ",t:"F",img:"momoko",c:"明るい茶色",l:"肩より下まで届く長さ",s:"ツインテール",x:"ふんわりと柔らかい",b:"切りそろえられたまっすぐな前髪です",e:"茶色",a:"ツインテールにリボンがついています",f:"少し大人びた愛らしい表情",g:"小柄で愛らしい",extra:"",v:["子役出身で大人びた","小柄で愛らしい","しっかり者な","少し生意気な","プロ意識の高そうな","真面目な","可憐な","凛とした"]},
+      {n:"ジュリア",y:"じゅりあ",t:"F",img:"julia",c:"明るい赤色",l:"背中まで届くロング",s:"ゆるくウェーブしたロングヘア",x:"ふんわりと大きく波打つ",b:"ふんわりと分けた前髪です",e:"緑がかった茶色",a:"目立つものはつけていません",f:"クールでかっこいい表情",g:"クールでかっこいい",extra:"",v:["ロックでかっこいい","クールな","情熱的な","芯の強い","ミステリアスな","大人っぽい","自由な","凛とした"]},
+      {n:"白石紬",y:"しらいし つむぎ",t:"F",img:"tsumugi",c:"黒色",l:"腰まで届くロング",s:"姫カット気味のストレートロング",x:"まっすぐでつやのある",b:"切りそろえられたまっすぐな前髪です",e:"青灰色",a:"和風の飾りがついています",f:"静かで上品な表情",g:"清楚で上品な",extra:"",v:["和風で清楚な","静かで上品な","ミステリアスな","凛とした","物静かな","気品のある","繊細な","落ち着いた"]},
+      // ---------- Angel ----------
+      {n:"伊吹翼",y:"いぶき つばさ",t:"A",img:"tsubasa",c:"明るい茶色",l:"背中まで届くロング",s:"ゆるくウェーブしたロングヘア",x:"ふんわりと大きく波打つ",b:"ふんわりと分けた前髪です",e:"茶色",a:"目立つものはつけていません",f:"天真爛漫な笑顔",g:"明るく華やかな",extra:"",v:["天真爛漫で明るい","元気いっぱいな","自由でマイペースな","笑顔がまぶしい","無邪気な","場を明るくする","華やかな","素直な"]},
+      {n:"島原エレナ",y:"しまばら えれな",t:"A",img:"elena",c:"茶色",l:"腰まで届くロング",s:"ゆるくウェーブしたロングヘア",x:"ふんわりと大きく波打つ",b:"ふんわりと分けた前髪です",e:"緑色",a:"目立つものはつけていません",f:"陽気で明るい笑顔",g:"健康的で陽気な",extra:"肌は健康的な小麦色です",v:["陽気で明るい","サッカーとお祭りが好きそうな","健康的でエネルギッシュな","フレンドリーな","元気いっぱいな","笑顔の絶えない","開放的な","賑やかな"]},
+      {n:"箱崎星梨花",y:"はこざき せりか",t:"A",img:"serika",c:"明るい茶色",l:"腰まで届くロング",s:"ストレートのロングヘア",x:"まっすぐでさらさらな",b:"切りそろえられたまっすぐな前髪です",e:"茶色",a:"大きなリボンがついています",f:"穏やかで上品な笑顔",g:"清楚で上品な",extra:"",v:["箱入り娘のような上品な","穏やかで優しい","世間知らずで純粋な","清楚な","可憐な","真面目な","ほんわかした","凛とした"]},
+      {n:"野々原茜",y:"ののはら あかね",t:"A",img:"akane",c:"オレンジがかった明るい茶色",l:"あごのあたりまでのショート",s:"ふんわりしたショートボブ",x:"ふんわりと元気な",b:"元気に分けた前髪です",e:"オレンジがかった茶色",a:"目立つものはつけていません",f:"元気いっぱいのはじける笑顔",g:"元気でコンパクトな",extra:"",v:["元気いっぱいで賑やかな","天真爛漫な","自信満々な","明るいはじけるような","無邪気な","目立ちたがりな","前向きな","笑顔の絶えない"]},
+      {n:"望月杏奈",y:"もちづき あんな",t:"A",img:"anna",c:"淡いピンク色",l:"背中まで届くロング",s:"ツインテール",x:"ふんわりと柔らかい",b:"切りそろえられたまっすぐな前髪です",e:"紫がかったピンク色",a:"ツインテールに飾りがついています",f:"眠そうでとろりとした表情",g:"ふんわりと眠そうな",extra:"",v:["ゲームが好きそうな","眠そうでマイペースな","インドア派な","ふんわりした","独特の世界観のある","のんびりした","不思議な","繊細な"]},
+      {n:"木下ひなた",y:"きのした ひなた",t:"A",img:"hinata",c:"茶色",l:"背中まで届くロング",s:"ゆるくウェーブしたロングヘア",x:"ふんわりと柔らかい",b:"自然に流した前髪です",e:"茶色",a:"目立つものはつけていません",f:"素朴で温かい笑顔",g:"素朴で温かい",extra:"",v:["田舎育ちで素朴な","温かく優しい","のんびりした","自然体な","ほんわかした","純粋な","安心感のある","明るい"]},
+      {n:"馬場このみ",y:"ばば このみ",t:"A",img:"konomi",c:"黒に近いダークブラウン",l:"腰まで届くロング",s:"ストレートのロングヘア",x:"まっすぐでさらさらな",b:"切りそろえられたまっすぐな前髪です",e:"茶色",a:"目立つものはつけていません",f:"大人っぽく余裕のある微笑み",g:"小柄なのに大人っぽい",extra:"見た目は小柄で若く見えます",v:["大人っぽく余裕のある","小柄で愛らしい","頼れるお姉さんな","落ち着いた","しっかり者な","色気のある","凛とした","包容力のある"]},
+      {n:"大神環",y:"おおがみ たまき",t:"A",img:"tamaki",c:"茶色",l:"肩より下まで届く長さ",s:"高めのツインテール",x:"元気に揺れる",b:"元気に分けた前髪です",e:"茶色",a:"ツインテールに飾りがついています",f:"元気いっぱいの笑顔",g:"元気で活発な",extra:"",v:["野生児のように元気な","活発で無邪気な","自然が好きそうな","明るい","素直な","行動力のある","天真爛漫な","人懐っこい"]},
+      {n:"豊川風花",y:"とよかわ ふうか",t:"A",img:"fuka",c:"明るい茶色",l:"肩にかかるセミロング",s:"ゆるくウェーブしたセミロング",x:"ふんわりと柔らかい",b:"自然に流した前髪です",e:"茶色",a:"目立つものはつけていません",f:"穏やかで優しい笑顔",g:"穏やかで優しい",extra:"",v:["穏やかで優しいお姉さんな","包容力のある","落ち着いた","温かい","頼れる","癒し系な","品のある","安心感のある"]},
+      {n:"宮尾美也",y:"みやお みや",t:"A",img:"miya",c:"茶色",l:"あごのあたりまでのショート",s:"ふんわりしたショートボブ",x:"ふんわりと柔らかい",b:"自然に流した前髪です",e:"茶色",a:"目立つものはつけていません",f:"のんびりと穏やかな表情",g:"のんびりとした",extra:"",v:["のんびりでマイペースな","穏やかで優しい","ほんわかした","将棋が好きそうな落ち着きのある","温かい","控えめな","癒し系な","素直な"]},
+      {n:"篠宮可憐",y:"しのみや かれん",t:"A",img:"karen",c:"黒に近いダークブラウン",l:"腰まで届くロング",s:"ゆるくウェーブしたロングヘア",x:"しっとりと柔らかい",b:"ふんわりと分けた前髪です",e:"茶色",a:"目立つものはつけていません",f:"儚げで優しい表情",g:"儚げで繊細な",extra:"",v:["儚げで繊細な","病弱そうで守ってあげたくなる","優しく穏やかな","物静かな","清楚な","一生懸命な","可憐な","ほんわかした"]},
+      {n:"北上麗花",y:"きたかみ れいか",t:"A",img:"reika",c:"黒色",l:"腰まで届くロング",s:"ストレートのロングヘア",x:"まっすぐでさらさらな",b:"ふんわりと分けた前髪です",e:"茶色",a:"目立つものはつけていません",f:"のんびりと天然な笑顔",g:"すらっとした",extra:"",v:["天然でのんびりした","穏やかで優しい","マイペースな","歌が上手そうな","ほんわかした","自由な","癒し系な","素直な"]},
+      {n:"桜守歌織",y:"さくらもり かおり",t:"A",img:"kaori",c:"黒に近いダークブラウン",l:"腰まで届くロング",s:"ゆるくウェーブしたロングヘア",x:"しっとりと大きく波打つ",b:"ふんわりと分けた前髪です",e:"茶色",a:"目立つものはつけていません",f:"大人っぽく穏やかな微笑み",g:"大人っぽく上品な",extra:"",v:["大人の女性らしい落ち着きのある","穏やかで優しい","音楽の先生のような品のある","包容力のある","上品な","凛とした","温かい","頼れる"]}
+      ];
+
+      var TYPE_NAMES = { P:"Princess", F:"Fairy", A:"Angel" };
+
+      // ===== ヒント生成：見た目10個（全部違う項目）＋雰囲気40個（全部違う内容） =====
+      // 見た目10項目：髪の色／髪の長さ／髪型／髪の質感／前髪／目の色／髪飾り／表情／シルエット／その人だけの特徴（無い人は髪と目の色の組み合わせ）
+      function buildLookHints(d){
+        var L = [];
+        L.push("髪の色は" + d.c + "です。");
+        L.push("髪の長さは、" + d.l + "です。");
+        L.push("髪型は" + d.s + "です。");
+        L.push("髪の質感は、" + d.x + "印象です。");
+        L.push("前髪は" + d.b + "。");
+        L.push("目の色は" + d.e + "です。");
+        L.push("髪飾りは、" + d.a + "。");
+        L.push("表情の印象は、" + d.f + "です。");
+        L.push("全体のシルエットは、" + d.g + "印象です。");
+        L.push(d.extra ? d.extra + "。" : "髪と目の色の組み合わせは、" + d.c + "の髪に" + d.e + "の目です。");
+        return L;
+      }
+      // 雰囲気の汎用トピック（その人らしさとは別に、第一印象として付け足す40種。重複なし）
+      var VIBE_TOPICS = [
+        "動物が好きそうです。","子供に優しそうです。","料理が上手そうです。","お菓子作りが上手そうです。",
+        "朝早く起きるのが得意そうです。","夜更かししがちな雰囲気です。","雨の日は家でゆっくり過ごすのが好きそうです。",
+        "海や川など、水辺が好きそうです。","山や森など、自然の中で過ごすのが好きそうです。","お花や植物を育てるのが好きそうです。",
+        "手紙を書くのが好きそうです。","写真を撮るのが上手そうです。","歌を口ずさむのが好きそうです。",
+        "掃除や片付けが得意そうです。","忘れ物をしなさそうな、しっかりした雰囲気です。","道に迷っても笑っていられそうな雰囲気です。",
+        "小さな約束もきちんと守りそうです。","初対面の人ともすぐ仲良くなれそうです。","人の話を最後まで聞いてくれそうです。",
+        "困っている人を放っておけなさそうです。","プレゼント選びが上手そうです。","サプライズを考えるのが好きそうです。",
+        "本や物語の世界に浸るのが好きそうです。","星空を眺めるのが好きそうです。","温かい飲み物をゆっくり飲むのが好きそうです。",
+        "散歩しながら考えるのが好きそうです。","スポーツ観戦で盛り上がりそうです。","乗り物に乗って遠出するのが好きそうです。",
+        "お祭りやイベントで屋台を回るのが好きそうです。","静かな場所で一人で過ごす時間も大切にしそうです。",
+        "友達の相談に乗るのが上手そうです。","小さな子供と一緒に遊ぶのが上手そうです。","年上の人に可愛がられそうです。",
+        "チームをまとめる役が似合いそうです。","コツコツ努力を続けるのが得意そうです。","新しいことに挑戦するのが好きそうです。",
+        "昔ながらのものや和のものに惹かれそうです。","おしゃれやファッションに詳しそうです。",
+        "機械やゲームなど、新しいものに強そうです。","手作りのものを大切にしそうです。",
+        "占いやおまじないに興味がありそうです。","日記やメモをこまめにつけそうです。","昔の映画や音楽が好きそうです。",
+        "新しいお店を見つけるのが上手そうです。","電車の窓から景色を眺めるのが好きそうです。","プールや水泳が好きそうです。",
+        "雪が降ると外に出てはしゃぎそうです。","虫や小動物を観察するのが好きそうです。","折り紙や工作が上手そうです。",
+        "言葉や歌詞を大切にしそうです。","ボードゲームやカードゲームで盛り上がりそうです。","図書館や本屋で長く過ごせそうです。",
+        "朝ごはんをしっかり食べそうです。","お弁当作りが上手そうです。","人の誕生日をよく覚えていそうです。",
+        "写真や思い出の品を大切に保管しそうです。","困ったときほど落ち着いて行動できそうです。","後輩の面倒を見るのが上手そうです。",
+        "買い物でつい長く悩みそうです。","季節の行事を大切にしそうです。","窓辺で日向ぼっこするのが好きそうです。",
+        "ラジオや人の声を聞くのが好きそうです。","地図を見るのが好きそうです。","約束の時間より早く着いていそうです。"
+      ];
+      function seededRand(seed){
+        var s = seed % 2147483647;
+        if(s <= 0) s += 2147483646;
+        return function(){ s = s * 16807 % 2147483647; return (s - 1) / 2147483646; };
+      }
+      // 雰囲気40個：その人らしい雰囲気8個＋汎用トピックから32個（人ごとに違う組み合わせ・順番）
+      function buildVibeHints(d, idolIndex){
+        var V = [];
+        d.v.forEach(function(v){ V.push("雰囲気は、" + v + "感じです。"); });
+        var topics = VIBE_TOPICS.slice();
+        var rnd = seededRand(97 + idolIndex * 131);
+        for(var i = topics.length - 1; i > 0; i--){
+          var j = Math.floor(rnd() * (i + 1));
+          var tmp = topics[i]; topics[i] = topics[j]; topics[j] = tmp;
+        }
+        topics.slice(0, 32).forEach(function(tp){ V.push(tp); });
+        return V;
+      }
+
+      function shuffle(a){
+        for(var i = a.length - 1; i > 0; i--){
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      // ===== ゲーム状態 =====
+      var secret = null, secretIndex = 0, lookPool = [], vibePool = [], hintCount = 0, answerCount = 0, finished = false, wrongNames = {};
+
+      var el = function(id){ return document.getElementById(id); };
+      var btnHint = el("btnHint"), btnAgain = el("btnAgain"), feedback = el("feedback");
+
+      function buildAnswerArea(){
+        var area = el("answerArea");
+        area.innerHTML = "";
+        ["P","F","A"].forEach(function(t){
+          var members = IDOLS.filter(function(d){ return d.t === t; });
+          var g = document.createElement("div");
+          g.className = "group g-" + (t === "P" ? "princess" : t === "F" ? "fairy" : "angel");
+          var head = document.createElement("p");
+          head.className = "group-head";
+          head.innerHTML = '<span class="dot"></span>' + TYPE_NAMES[t] + ' <span class="count">' + members.length + '人</span>';
+          g.appendChild(head);
+          var grid = document.createElement("div");
+          grid.className = "names";
+          members.forEach(function(d){
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "name-btn";
+            b.dataset.name = d.n;
+            b.innerHTML = '<span class="nm"></span><span class="rd"></span>';
+            b.querySelector(".nm").textContent = d.n;
+            b.querySelector(".rd").textContent = d.y;
+            b.addEventListener("click", function(){ answer(d, b); });
+            grid.appendChild(b);
+          });
+          g.appendChild(grid);
+          area.appendChild(g);
+        });
+      }
+
+      function setFeedback(kind, text){
+        feedback.className = "feedback show " + kind;
+        feedback.textContent = text;
+      }
+      function clearFeedback(){
+        feedback.className = "feedback";
+        feedback.textContent = "";
+      }
+
+      function updateStats(){
+        el("statHint").textContent = hintCount;
+        el("statAnswer").textContent = answerCount;
+        el("statState").textContent = finished ? "🎉 正解！" : "挑戦中";
+        el("hintRemain").textContent = "残り " + (lookPool.length + vibePool.length) + " 個";
+      }
+
+      function giveHint(){
+        if(finished) return;
+        if(lookPool.length + vibePool.length === 0){
+          setFeedback("info", "ヒントは全部出ました（50個）。あとは名前一覧から当ててみてください。");
+          return;
+        }
+        // 最初の3個は、見た目のヒントが出る確率を約10%に抑える（4個目以降は残りからランダム）
+        var takeLook;
+        if(hintCount < 3){
+          takeLook = lookPool.length > 0 && (vibePool.length === 0 || Math.random() < 0.10);
+        } else {
+          var total = lookPool.length + vibePool.length;
+          takeLook = lookPool.length > 0 && (vibePool.length === 0 || Math.random() < lookPool.length / total);
+        }
+        var src = takeLook ? lookPool : vibePool;
+        var idx = Math.floor(Math.random() * src.length);
+        var text = src.splice(idx, 1)[0];
+        hintCount++;
+        var box = el("latestBox");
+        box.classList.remove("empty");
+        el("latestNo").textContent = "ヒント " + hintCount + " / 50";
+        el("latestText").textContent = text;
+        box.classList.remove("pop"); void box.offsetWidth; box.classList.add("pop");
+        el("hintsEmpty").style.display = "none";
+        var li = document.createElement("li");
+        li.innerHTML = '<span class="n"></span><span class="t"></span>';
+        li.querySelector(".n").textContent = hintCount + ".";
+        li.querySelector(".t").textContent = text;
+        var list = el("hintList");
+        list.querySelectorAll("li").forEach(function(x){ x.classList.remove("newest"); });
+        li.classList.add("newest");
+        list.appendChild(li);
+        list.scrollTop = list.scrollHeight;
+        if(lookPool.length + vibePool.length === 0){
+          btnHint.textContent = "ヒントは全部出ました";
+          btnHint.disabled = true;
+        }
+        updateStats();
+      }
+
+      function answer(d, btn){
+        if(finished || wrongNames[d.n]) return;
+        answerCount++;
+        if(d.n === secret.n){
+          finished = true;
+          btn.classList.add("correct");
+          document.querySelectorAll(".name-btn").forEach(function(b){ b.disabled = true; });
+          btnHint.disabled = true;
+          btnAgain.classList.add("primary");
+          setFeedback("good", "🎉 正解！「" + secret.n + "」でした。ヒント" + hintCount + "個・回答" + answerCount + "回で当てました！");
+          el("revealName").textContent = secret.n;
+          el("revealReading").textContent = secret.y + "／" + TYPE_NAMES[secret.t];
+          var rimg = el("revealImg");
+          rimg.src = "assets/" + secret.img + ".png";
+          rimg.alt = secret.n + "の立ち絵";
+          el("revealCaption").textContent = secret.n + "の立ち絵";
+          el("revealBox").classList.add("show");
+          el("latestNo").textContent = "正解は…";
+          el("latestText").textContent = secret.n + "（" + secret.y + "）でした！";
+          el("latestBox").classList.remove("empty");
+        } else {
+          wrongNames[d.n] = 1;
+          btn.classList.add("wrong");
+          btn.disabled = true;
+          setFeedback("bad", "違います。「" + d.n + "」ではありません。ヒントを続けて聞けます。");
+        }
+        updateStats();
+      }
+
+      function newGame(){
+        secretIndex = Math.floor(Math.random() * IDOLS.length);
+        secret = IDOLS[secretIndex];
+        lookPool = shuffle(buildLookHints(secret).slice());
+        vibePool = shuffle(buildVibeHints(secret, secretIndex).slice());
+        hintCount = 0; answerCount = 0; finished = false; wrongNames = {};
+        buildAnswerArea();
+        el("hintList").innerHTML = "";
+        el("hintsEmpty").style.display = "";
+        el("latestBox").classList.add("empty");
+        el("revealBox").classList.remove("show");
+        el("revealImg").removeAttribute("src");
+        el("latestNo").textContent = "まだヒントはありません";
+        el("latestText").textContent = "ボタンを押すと、想像しているアイドルのヒントが出ます。";
+        clearFeedback();
+        btnHint.disabled = false;
+        btnHint.textContent = "💡 次のヒント";
+        btnAgain.classList.remove("primary");
+        updateStats();
+      }
+
+      btnHint.addEventListener("click", giveHint);
+      btnAgain.addEventListener("click", newGame);
+      newGame();
+    </script>
+  </body>
+</html>
