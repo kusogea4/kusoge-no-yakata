@@ -1,0 +1,1850 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>地球は誕生しませんでした</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #edf1f5;
+        --bg-grad: #dfe8f0;
+        --panel: #ffffff;
+        --panel-2: #f4f7fa;
+        --ink: #17233b;
+        --ink-soft: #4a5a75;
+        --line: #c9d4e2;
+        --accent: #e07b12;
+        --accent-ink: #ffffff;
+        --good: #1d9e6c;
+        --good-bg: #d9f4e7;
+        --warn: #d9a40a;
+        --warn-bg: #fdf0cd;
+        --bad: #d63a2f;
+        --bad-bg: #fbe0dd;
+        --rare: #8b3fd9;
+        --rare-bg: #efe2fd;
+        --space: #0a1128;
+        --space-2: #131f42;
+        --shadow: 0 10px 28px rgba(23, 35, 59, 0.14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #060a18;
+          --bg-grad: #0a1128;
+          --panel: #101a36;
+          --panel-2: #0c142c;
+          --ink: #eef2fb;
+          --ink-soft: #a9b8d4;
+          --line: #2a3a63;
+          --accent: #f59e2c;
+          --accent-ink: #231300;
+          --good-bg: #0f3527;
+          --warn-bg: #3d3208;
+          --bad-bg: #3f1712;
+          --rare-bg: #2c1547;
+          --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+        background: linear-gradient(180deg, var(--bg) 0%, var(--bg-grad) 100%);
+        color: var(--ink);
+        min-height: 100vh;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
+      h1 {
+        font-family: "DotGothic16", "Zen Maru Gothic", sans-serif;
+        font-size: clamp(26px, 6.4vw, 40px);
+        line-height: 1.25;
+        margin: 6px 0 4px;
+        letter-spacing: 0.02em;
+      }
+      .tagline { color: var(--ink-soft); font-weight: 700; margin: 0 0 18px; font-size: 15px; }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 18px;
+        margin-bottom: 16px;
+        position: relative;
+      }
+      /* ---------- intro ---------- */
+      .howto { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+      .howto li { display: flex; gap: 10px; align-items: flex-start; font-weight: 700; line-height: 1.55; }
+      .howto .num {
+        flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
+        background: var(--accent); color: var(--accent-ink);
+        display: grid; place-items: center; font-size: 14px; font-weight: 900; margin-top: 1px;
+      }
+      .note { color: var(--ink-soft); font-size: 13.5px; line-height: 1.6; margin: 14px 0 0; }
+      .big-btn {
+        display: block; width: 100%; min-height: 58px; border: none; cursor: pointer;
+        border-radius: 14px; background: var(--accent); color: var(--accent-ink);
+        font-family: inherit; font-size: 19px; font-weight: 900; letter-spacing: 0.04em;
+        box-shadow: 0 6px 0 rgba(0,0,0,0.18); transition: transform 0.06s ease, box-shadow 0.06s ease;
+      }
+      .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.18); }
+      .big-btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+      .ghost-btn {
+        display: block; width: 100%; min-height: 50px; cursor: pointer;
+        border-radius: 12px; background: var(--panel-2); color: var(--ink);
+        border: 2px solid var(--line);
+        font-family: inherit; font-size: 16px; font-weight: 900;
+      }
+      .ghost-btn:disabled { opacity: 0.45; cursor: default; }
+      /* ---------- HUD ---------- */
+      .hud { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+      .hud .chip {
+        background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px;
+        padding: 6px 12px; font-size: 13.5px; font-weight: 900;
+      }
+      .hud .chip.power { background: var(--rare-bg); border-color: transparent; }
+      .timeline { display: flex; gap: 3px; margin: 4px 0 14px; }
+      .timeline i { flex: 1; height: 8px; border-radius: 4px; background: var(--line); display: block; }
+      .timeline i.done { background: var(--good); }
+      .timeline i.weird { background: var(--warn); }
+      .timeline i.now { background: var(--accent); animation: pulse 0.9s ease-in-out infinite alternate; }
+      @keyframes pulse { from { opacity: 0.45; } to { opacity: 1; } }
+      /* ---------- params ---------- */
+      .params { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin-bottom: 14px; }
+      @media (max-width: 460px) { .params { grid-template-columns: 1fr; } }
+      .param .p-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 900; }
+      .param .p-head .p-val { font-family: "DotGothic16", sans-serif; font-size: 16px; }
+      .param .p-track { height: 9px; border-radius: 5px; background: var(--line); overflow: hidden; margin-top: 3px; }
+      .param .p-fill { height: 100%; border-radius: 5px; transition: width 0.5s ease; }
+      .p-fill.stab { background: var(--good); }
+      .p-fill.stab.low { background: var(--bad); }
+      .p-fill.life { background: #2b8fd9; }
+      .p-fill.civ { background: var(--accent); }
+      .p-fill.chaos { background: var(--rare); }
+      .stab-warn {
+        display: none; border-radius: 10px; padding: 8px 12px; margin: 0 0 12px;
+        font-weight: 900; font-size: 14px; background: var(--bad-bg); border: 2px dashed var(--bad);
+      }
+      .stab-warn.show { display: block; }
+      /* ---------- scene ---------- */
+      .scene {
+        background: radial-gradient(120% 150% at 50% 0%, var(--space-2) 0%, var(--space) 70%);
+        border-radius: 14px; overflow: hidden; position: relative;
+      }
+      .scene svg { display: block; width: 100%; height: auto; }
+      .scene .alien-tag {
+        position: absolute; top: 10px; left: 10px;
+        background: #7ee2a8; color: #062b16; font-weight: 900; font-size: 12.5px;
+        padding: 5px 10px; border-radius: 999px; display: none;
+      }
+      .scene.alien .alien-tag { display: block; }
+      .era-head { margin: 14px 0 2px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+      .era-name { font-family: "DotGothic16", sans-serif; font-size: clamp(22px, 5.6vw, 30px); line-height: 1.2; }
+      .era-year { color: var(--accent); font-weight: 900; font-size: 15px; }
+      .era-desc { color: var(--ink-soft); font-weight: 700; line-height: 1.65; margin: 4px 0 0; font-size: 14.5px; }
+      /* ---------- choices ---------- */
+      .power-row { margin: 16px 0 0; }
+      .power-btn {
+        display: block; width: 100%; min-height: 48px; cursor: pointer;
+        border-radius: 12px; background: var(--rare-bg); color: var(--ink);
+        border: 2px solid var(--rare);
+        font-family: inherit; font-size: 15px; font-weight: 900; line-height: 1.4; padding: 8px 10px;
+      }
+      .power-btn.on { background: var(--rare); color: #fff; }
+      .power-btn:disabled { opacity: 0.45; cursor: default; }
+      .power-note { font-size: 12px; color: var(--ink-soft); font-weight: 700; margin: 6px 0 0; text-align: center; }
+      .choices { display: grid; gap: 10px; margin-top: 12px; }
+      .choice {
+        display: flex; align-items: center; gap: 12px; width: 100%; cursor: pointer;
+        text-align: left; border-radius: 14px; padding: 13px 14px;
+        background: var(--panel-2); border: 2px solid var(--line); color: var(--ink);
+        font-family: inherit; transition: transform 0.06s ease, border-color 0.1s ease;
+      }
+      .choice:active { transform: scale(0.985); }
+      .choice:disabled { opacity: 0.5; cursor: default; transform: none; }
+      .choice .c-letter {
+        flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px;
+        background: var(--accent); color: var(--accent-ink);
+        display: grid; place-items: center; font-family: "DotGothic16", sans-serif; font-size: 18px;
+      }
+      .choice.special { border-color: var(--rare); background: var(--rare-bg); }
+      .choice.special .c-letter { background: var(--rare); color: #fff; }
+      .choice .c-main { flex: 1; min-width: 0; }
+      .choice .c-label { display: block; font-size: 16.5px; font-weight: 900; line-height: 1.4; }
+      .choice .c-sub { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); line-height: 1.45; margin-top: 2px; }
+      .choice .c-rate { flex: 0 0 auto; text-align: right; }
+      .choice .c-rate .r-num { font-family: "DotGothic16", sans-serif; font-size: 21px; display: block; line-height: 1.1; }
+      .choice .c-rate .r-label { font-size: 11px; font-weight: 900; color: var(--ink-soft); }
+      .choice .c-rate.hot .r-num { color: var(--bad); }
+      .choice .c-rate.safe .r-num { color: var(--good); }
+      /* ---------- result of a choice ---------- */
+      .outcome {
+        display: none; border-radius: 12px; padding: 14px; margin-top: 14px;
+        font-weight: 700; line-height: 1.65; font-size: 15px;
+      }
+      .outcome.show { display: block; }
+      .outcome .oc-title { font-family: "DotGothic16", sans-serif; font-size: 21px; display: block; margin-bottom: 4px; }
+      .outcome.good { background: var(--good-bg); }
+      .outcome.bad { background: var(--bad-bg); }
+      .outcome.rare { background: var(--rare-bg); }
+      .delta-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      .delta-chip {
+        font-size: 12.5px; font-weight: 900; border-radius: 999px; padding: 4px 10px;
+        background: var(--panel); border: 1px solid var(--line);
+      }
+      .delta-chip.up { color: var(--good); }
+      .delta-chip.down { color: var(--bad); }
+      .delta-chip.chaos-up { color: var(--rare); }
+      .outcome-btns { display: grid; gap: 10px; margin-top: 14px; }
+      /* ---------- mutations ---------- */
+      .mut-box { margin-top: 14px; display: none; }
+      .mut-box.show { display: block; }
+      .mut-title { font-size: 12.5px; font-weight: 900; color: var(--ink-soft); margin: 0 0 6px; }
+      .mut-list { display: flex; flex-wrap: wrap; gap: 6px; }
+      .mut-chip {
+        font-size: 12.5px; font-weight: 900; border-radius: 999px; padding: 4px 10px;
+        background: var(--warn-bg); border: 1px solid var(--warn);
+      }
+      .mut-chip.rare { background: var(--rare-bg); border-color: var(--rare); }
+      .mut-chip.chaos { background: var(--bad-bg); border-color: var(--bad); color: var(--ink); }
+      .chaos-effects { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 5px; }
+      .chaos-effects li { font-size: 12.5px; font-weight: 700; line-height: 1.55; color: var(--ink-soft); background: var(--panel-2); border: 1px dashed var(--bad); border-radius: 8px; padding: 6px 9px; }
+      .chaos-effects li strong { color: var(--ink); }
+      .chaos-added { margin-top: 10px; border-radius: 10px; padding: 10px 12px; background: var(--panel); border: 2px dashed var(--bad); font-size: 13.5px; line-height: 1.6; }
+      .chaos-added strong { display: block; font-size: 14.5px; }
+      .chaos-added .ca-effect { color: var(--ink-soft); font-size: 12.5px; }
+      /* ---------- shake & burst ---------- */
+      .shake { animation: shake 0.45s ease-in-out; }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-7px) rotate(-0.4deg); }
+        40% { transform: translateX(6px) rotate(0.4deg); }
+        60% { transform: translateX(-5px); }
+        80% { transform: translateX(4px); }
+      }
+      .burst-dot {
+        position: absolute; width: 9px; height: 9px; border-radius: 50%;
+        pointer-events: none; z-index: 5;
+      }
+      /* ---------- fail splash ---------- */
+      .fail-splash {
+        display: none; border-radius: 14px; padding: 22px 16px; margin-bottom: 16px;
+        background: var(--space); color: #fff; text-align: center;
+      }
+      .fail-splash.show { display: block; }
+      .fail-splash .fs-small { font-size: 13px; font-weight: 900; letter-spacing: 0.14em; opacity: 0.75; margin: 0 0 8px; }
+      .fail-splash .fs-big {
+        font-family: "DotGothic16", sans-serif;
+        font-size: clamp(27px, 7.4vw, 42px); line-height: 1.35; margin: 0;
+      }
+      /* ---------- log ---------- */
+      .log-title { font-family: "DotGothic16", sans-serif; font-size: 19px; margin: 0 0 10px; }
+      .log { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      .log li {
+        background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+        padding: 9px 12px; font-size: 13.5px; line-height: 1.55; font-weight: 700;
+      }
+      .log .badge {
+        display: inline-block; font-size: 11px; font-weight: 900; border-radius: 999px;
+        padding: 2px 8px; margin-right: 6px; vertical-align: 1px;
+      }
+      .badge.good { background: var(--good); color: #fff; }
+      .badge.bad { background: var(--bad); color: #fff; }
+      .badge.rare { background: var(--rare); color: #fff; }
+      .log .log-era { font-weight: 900; }
+      .log .log-year { color: var(--ink-soft); font-size: 12px; margin-left: 4px; }
+      .log-empty { color: var(--ink-soft); font-weight: 700; font-size: 13.5px; margin: 0; }
+      /* ---------- result card ---------- */
+      .result-card {
+        border: 3px solid var(--accent); border-radius: 16px; padding: 18px 16px;
+        background: var(--panel-2); margin-bottom: 16px; position: relative; overflow: hidden;
+      }
+      .result-card .new-tag {
+        position: absolute; top: 12px; right: -34px; transform: rotate(35deg);
+        background: var(--bad); color: #fff; font-weight: 900; font-size: 12px;
+        padding: 4px 44px; display: none;
+      }
+      .result-card.is-new .new-tag { display: block; }
+      .ending-label { font-size: 12.5px; font-weight: 900; color: var(--ink-soft); margin: 0 0 2px; }
+      .result-title { font-family: "DotGothic16", sans-serif; font-size: clamp(25px, 6.4vw, 36px); line-height: 1.3; margin: 0 0 10px; }
+      .shogo-label { font-size: 12.5px; font-weight: 900; color: var(--ink-soft); margin: 0 0 2px; }
+      .shogo {
+        font-family: "DotGothic16", sans-serif; font-size: clamp(24px, 6vw, 34px); line-height: 1.3;
+        color: var(--accent); margin: 0 0 12px;
+      }
+      .result-sub { color: var(--ink-soft); font-weight: 700; line-height: 1.65; margin: 0 0 14px; }
+      .rate-row { display: flex; align-items: baseline; gap: 10px; margin: 0 0 14px; flex-wrap: wrap; }
+      .rate-num { font-family: "DotGothic16", sans-serif; font-size: 52px; line-height: 1; color: var(--bad); }
+      .rate-label { font-weight: 900; font-size: 15px; }
+      .facts { display: grid; gap: 8px; margin: 0 0 16px; }
+      .facts div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+      .facts dt { font-size: 12px; font-weight: 900; color: var(--ink-soft); margin: 0 0 2px; }
+      .facts dd { margin: 0; font-weight: 900; font-size: 16px; line-height: 1.5; }
+      .share-btn {
+        display: block; width: 100%; min-height: 54px; cursor: pointer; margin-bottom: 10px;
+        border-radius: 12px; background: #000; color: #fff; border: none;
+        font-family: inherit; font-size: 17px; font-weight: 900;
+      }
+      @media (prefers-color-scheme: dark) { .share-btn { background: #fff; color: #000; } }
+      /* ---------- zukan ---------- */
+      .zukan-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+      .zukan-title { font-family: "DotGothic16", sans-serif; font-size: 19px; margin: 0; }
+      .zukan-count { font-weight: 900; font-size: 14px; color: var(--accent); white-space: nowrap; }
+      .zukan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+      .zukan-item {
+        border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px;
+        background: var(--panel-2); font-size: 12.5px; line-height: 1.45;
+      }
+      .zukan-item .z-num { font-size: 11px; font-weight: 900; color: var(--ink-soft); display: block; }
+      .zukan-item .z-name { font-weight: 900; font-size: 13.5px; display: block; margin: 1px 0; }
+      .zukan-item.locked { color: var(--ink-soft); }
+      .zukan-item.locked .z-name { letter-spacing: 0.1em; }
+      .zukan-item.got { border-color: var(--accent); background: var(--panel); }
+      .zukan-item.just-got { box-shadow: 0 0 0 3px var(--accent); }
+      .hidden { display: none !important; }
+      .twinkle { animation: tw 1.6s ease-in-out infinite alternate; }
+      .twinkle2 { animation: tw 2.3s ease-in-out infinite alternate; }
+      @keyframes tw { from { opacity: 0.25; } to { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) {
+        .twinkle, .twinkle2, .timeline i.now, .shake { animation: none; }
+        .param .p-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>地球は誕生しませんでした</h1>
+      <p class="tagline">ビッグバンから現在まで、138億年を「選択」で作る宇宙シミュレーション。1プレイ約60〜90秒。</p>
+
+      <!-- ======== intro ======== -->
+      <section class="panel" id="introPanel">
+        <ul class="howto">
+          <li><span class="num">1</span><span>各時代に出来事と<strong>3つの選択肢</strong>が出る。選ぶたびに<strong>安定度・生命力・文明度・混沌度</strong>が変化する。全部で<strong>12の時代</strong>を抜ければ現在に到達。</span></li>
+          <li><span class="num">2</span><span>選択肢には<strong>成功率</strong>が表示される。安全な選択は成功しやすいが地味。危険な選択は成功すれば大きく歴史が進み、失敗すれば<strong>安定度</strong>が大きく減る。</span></li>
+          <li><span class="num">3</span><span><strong>安定度が0になると歴史は終了</strong>。ただし安全な選択肢を選び続ければ、誰でも現在まで到達できる。</span></li>
+          <li><span class="num">4</span><span><strong>神の力は3回まで</strong>。成功率を+30％上げたり、失敗した結果を1回だけやり直したりできる。</span></li>
+          <li><span class="num">5</span><span><strong>混沌度</strong>が高まると、恐竜文明・猫の世界支配・宇宙人の文明授与など<strong>レア展開</strong>への扉が開く。結末は全部で<strong>50種類</strong>。</span></li>
+          <li><span class="num">6</span><span>大きな異変が起きると、<strong>その後の時代そのものが分岐</strong>する。宇宙人に文明を授かれば宇宙船や星間移住の時代に、恐竜が文明を持てば恐竜の時代が続き、海に残れば海底文明の時代になる。前の選択が、次の選択肢を変えていく。</span></li>
+          <li><span class="num">7</span><span><strong>選択に失敗すると、カオスな条件が1つ追加される。</strong>「重力が不安定」「月が割れている」「猫が神として崇められている」などが重なっていき、<strong>成功率・出来事・分岐・結末が変わっていく</strong>。ただし1回の失敗で詰むことはない。神の力で失敗をやり直せば、そのカオス条件も取り消される。</span></li>
+        </ul>
+        <p class="note">実際の地球の歴史に沿う必要はありません。あなたの選択で、どんな現在になっても正解です。</p>
+        <p style="margin:16px 0 0;"><button class="big-btn" id="startBtn" type="button">宇宙を作る</button></p>
+      </section>
+
+      <!-- ======== game ======== -->
+      <section class="panel hidden" id="gamePanel">
+        <div class="hud">
+          <span class="chip" id="stageChip">第1時代 / 12</span>
+          <span class="chip power" id="powerChip">神の力 残り3</span>
+        </div>
+        <div class="timeline" id="timeline" aria-hidden="true"></div>
+
+        <div class="params" id="paramsBox">
+          <div class="param">
+            <div class="p-head"><span>安定度</span><span class="p-val" id="valStab">70</span></div>
+            <div class="p-track"><div class="p-fill stab" id="fillStab" style="width:70%"></div></div>
+          </div>
+          <div class="param">
+            <div class="p-head"><span>生命力</span><span class="p-val" id="valLife">0</span></div>
+            <div class="p-track"><div class="p-fill life" id="fillLife" style="width:0%"></div></div>
+          </div>
+          <div class="param">
+            <div class="p-head"><span>文明度</span><span class="p-val" id="valCiv">0</span></div>
+            <div class="p-track"><div class="p-fill civ" id="fillCiv" style="width:0%"></div></div>
+          </div>
+          <div class="param">
+            <div class="p-head"><span>混沌度</span><span class="p-val" id="valChaos">0</span></div>
+            <div class="p-track"><div class="p-fill chaos" id="fillChaos" style="width:0%"></div></div>
+          </div>
+        </div>
+        <p class="stab-warn" id="stabWarn">安定度が危ない！ 次の失敗で歴史が終わるかもしれない。</p>
+
+        <div class="scene" id="sceneBox">
+          <span class="alien-tag">緊急イベント発生中</span>
+          <svg viewBox="0 0 320 180" role="img" aria-label="時代の様子">
+            <g fill="#ffffff">
+              <circle class="twinkle" cx="26" cy="24" r="1.6"/><circle class="twinkle2" cx="70" cy="52" r="1.2"/>
+              <circle class="twinkle2" cx="120" cy="18" r="1.4"/><circle class="twinkle" cx="180" cy="36" r="1.1"/>
+              <circle class="twinkle" cx="238" cy="16" r="1.6"/><circle class="twinkle2" cx="292" cy="44" r="1.3"/>
+              <circle class="twinkle2" cx="300" cy="96" r="1.1"/><circle class="twinkle" cx="36" cy="92" r="1.2"/>
+              <circle class="twinkle" cx="150" cy="66" r="1"/><circle class="twinkle2" cx="205" cy="84" r="1"/>
+            </g>
+            <g data-scene="0">
+              <g stroke="#ffb347" stroke-width="4" stroke-linecap="round">
+                <line x1="160" y1="90" x2="160" y2="26"/><line x1="160" y1="90" x2="160" y2="154"/>
+                <line x1="160" y1="90" x2="96" y2="90"/><line x1="160" y1="90" x2="224" y2="90"/>
+                <line x1="160" y1="90" x2="115" y2="45"/><line x1="160" y1="90" x2="205" y2="45"/>
+                <line x1="160" y1="90" x2="115" y2="135"/><line x1="160" y1="90" x2="205" y2="135"/>
+              </g>
+              <circle cx="160" cy="90" r="17" fill="#fff3d6"/>
+              <circle cx="160" cy="90" r="26" fill="#ffb347" opacity="0.35"/>
+            </g>
+            <g data-scene="1" style="display:none">
+              <circle cx="110" cy="70" r="16" fill="#ffe9a8"/>
+              <circle cx="212" cy="52" r="10" fill="#cfe4ff"/>
+              <circle cx="248" cy="112" r="13" fill="#ffd1dc"/>
+              <circle cx="70" cy="122" r="8" fill="#ffffff"/>
+              <circle cx="160" cy="130" r="6" fill="#ffe9a8"/>
+              <g fill="#ffffff" opacity="0.7">
+                <circle cx="150" cy="40" r="2.4"/><circle cx="282" cy="70" r="2.2"/><circle cx="40" cy="60" r="2.2"/><circle cx="196" cy="140" r="2.4"/>
+              </g>
+            </g>
+            <g data-scene="2" style="display:none">
+              <g fill="none" stroke-linecap="round">
+                <ellipse cx="160" cy="90" rx="105" ry="34" stroke="#8fb7ff" stroke-width="7" transform="rotate(-14 160 90)"/>
+                <ellipse cx="160" cy="90" rx="72" ry="22" stroke="#c9a8ff" stroke-width="6" transform="rotate(-14 160 90)"/>
+                <ellipse cx="160" cy="90" rx="40" ry="12" stroke="#ffe9a8" stroke-width="6" transform="rotate(-14 160 90)"/>
+              </g>
+              <circle cx="160" cy="90" r="10" fill="#fff3d6"/>
+            </g>
+            <g data-scene="3" style="display:none">
+              <g stroke="#ff9d2e" stroke-width="5" stroke-linecap="round">
+                <line x1="160" y1="18" x2="160" y2="36"/><line x1="160" y1="144" x2="160" y2="162"/>
+                <line x1="88" y1="90" x2="106" y2="90"/><line x1="214" y1="90" x2="232" y2="90"/>
+                <line x1="109" y1="39" x2="122" y2="52"/><line x1="198" y1="128" x2="211" y2="141"/>
+                <line x1="211" y1="39" x2="198" y2="52"/><line x1="122" y1="128" x2="109" y2="141"/>
+              </g>
+              <circle cx="160" cy="90" r="34" fill="#ffb347"/>
+              <circle cx="160" cy="90" r="26" fill="#ffd23e"/>
+            </g>
+            <g data-scene="4" style="display:none">
+              <circle cx="160" cy="90" r="42" fill="#3a7bd5"/>
+              <path d="M132 66 q14 -10 26 0 q-4 12 -16 12 q-12 -2 -10 -12z" fill="#43b581"/>
+              <path d="M168 104 q16 -6 22 6 q-6 12 -18 10 q-10 -4 -4 -16z" fill="#43b581"/>
+              <path d="M140 116 q8 6 2 12 q-10 0 -10 -8 q2 -6 8 -4z" fill="#43b581"/>
+              <circle cx="238" cy="52" r="13" fill="#d8dee9"/>
+              <circle cx="233" cy="48" r="3.4" fill="#b9c2d0"/><circle cx="243" cy="57" r="2.6" fill="#b9c2d0"/>
+            </g>
+            <g data-scene="5" style="display:none">
+              <rect x="0" y="96" width="320" height="84" fill="#14406e"/>
+              <path d="M0 96 q20 -10 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 v-14 H0 z" fill="#2b6cb0"/>
+              <g>
+                <ellipse cx="110" cy="132" rx="17" ry="8" fill="#ffb347"/>
+                <path d="M126 132 l14 -8 v16 z" fill="#ffb347"/>
+                <circle cx="103" cy="130" r="1.8" fill="#14406e"/>
+              </g>
+              <g>
+                <ellipse cx="216" cy="118" rx="12" ry="6" fill="#7ee2a8"/>
+                <path d="M227 118 l10 -6 v12 z" fill="#7ee2a8"/>
+                <circle cx="211" cy="116" r="1.4" fill="#14406e"/>
+              </g>
+              <g stroke="#7ee2a8" stroke-width="2.4" fill="none" stroke-linecap="round">
+                <path d="M60 168 q4 -14 -2 -22"/><path d="M76 168 q-2 -12 4 -20"/><path d="M262 168 q4 -12 -2 -20"/>
+              </g>
+            </g>
+            <g data-scene="6" style="display:none">
+              <circle cx="272" cy="34" r="16" fill="#ffd23e"/>
+              <rect x="0" y="128" width="320" height="52" fill="#2e5d3a"/>
+              <path d="M0 128 q40 -8 80 0 t80 0 t80 0 t80 0 v-10 H0 z" fill="#3f7d4e"/>
+              <g stroke="#43b581" stroke-width="4" fill="none" stroke-linecap="round">
+                <path d="M90 128 q-4 -26 -16 -36"/><path d="M90 128 q0 -30 10 -42"/><path d="M90 128 q6 -22 20 -30"/>
+                <path d="M210 128 q-4 -20 -14 -28"/><path d="M210 128 q2 -24 12 -32"/>
+              </g>
+              <g>
+                <ellipse cx="150" cy="122" rx="13" ry="6" fill="#8a5a2b"/>
+                <circle cx="163" cy="118" r="5" fill="#8a5a2b"/>
+                <path d="M140 126 l-4 6 M150 127 l0 7 M159 125 l4 6" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/>
+              </g>
+            </g>
+            <g data-scene="7" style="display:none">
+              <circle cx="40" cy="32" r="14" fill="#ffd23e"/>
+              <rect x="0" y="140" width="320" height="40" fill="#2e5d3a"/>
+              <path d="M96 140 v-26 q0 -10 12 -12 l26 -4 q16 -2 20 -16 l4 -18 q1 -8 9 -8 q7 0 8 7 l1 16 q10 -4 22 -2 l18 3 q10 2 10 10 v50 z" fill="#5b8c5a"/>
+              <path d="M96 140 q-16 2 -24 -8 q14 -4 24 2z" fill="#5b8c5a"/>
+              <path d="M120 140 v-14 M196 140 v-14" stroke="#5b8c5a" stroke-width="9"/>
+              <circle cx="168" cy="62" r="2.4" fill="#0a1128"/>
+              <g stroke="#43b581" stroke-width="4" fill="none" stroke-linecap="round">
+                <path d="M272 140 q-2 -22 -12 -30"/><path d="M272 140 q4 -24 14 -32"/>
+              </g>
+            </g>
+            <g data-scene="8" style="display:none">
+              <circle cx="278" cy="30" r="13" fill="#ffd23e"/>
+              <rect x="0" y="142" width="320" height="38" fill="#2e5d3a"/>
+              <g stroke="#e8c39e" stroke-width="5" stroke-linecap="round" fill="none">
+                <line x1="130" y1="104" x2="130" y2="126"/><line x1="130" y1="126" x2="120" y2="144"/><line x1="130" y1="126" x2="141" y2="144"/>
+                <line x1="130" y1="110" x2="116" y2="120"/><line x1="130" y1="110" x2="145" y2="104"/>
+              </g>
+              <circle cx="130" cy="95" r="8" fill="#e8c39e"/>
+              <g>
+                <path d="M196 142 q-10 -16 0 -30 q10 14 0 30z" fill="#ff7b2e"/>
+                <path d="M196 142 q-6 -10 0 -19 q6 9 0 19z" fill="#ffd23e"/>
+                <line x1="182" y1="142" x2="210" y2="142" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/>
+              </g>
+              <g stroke="#43b581" stroke-width="4" fill="none" stroke-linecap="round">
+                <path d="M56 142 q-2 -20 -10 -28"/><path d="M56 142 q4 -22 12 -28"/>
+                <path d="M250 142 q-2 -18 -9 -24"/><path d="M250 142 q4 -20 11 -26"/>
+              </g>
+            </g>
+            <g data-scene="alien" style="display:none">
+              <rect x="0" y="146" width="320" height="34" fill="#2e5d3a"/>
+              <polygon points="160,86 118,146 202,146" fill="#ffe9a8" opacity="0.4"/>
+              <ellipse cx="160" cy="72" rx="52" ry="15" fill="#9fb4d8"/>
+              <path d="M136 66 a24 15 0 0 1 48 0z" fill="#7ee2a8" opacity="0.85"/>
+              <g fill="#ffe9a8"><circle cx="132" cy="74" r="3"/><circle cx="160" cy="78" r="3"/><circle cx="188" cy="74" r="3"/></g>
+              <g stroke="#e8c39e" stroke-width="4" stroke-linecap="round" fill="none">
+                <line x1="160" y1="122" x2="160" y2="136"/><line x1="160" y1="136" x2="153" y2="147"/><line x1="160" y1="136" x2="167" y2="147"/>
+              </g>
+              <circle cx="160" cy="115" r="6.5" fill="#e8c39e"/>
+            </g>
+            <g data-scene="9" style="display:none">
+              <circle cx="42" cy="32" r="15" fill="#ffd23e"/>
+              <rect x="0" y="120" width="320" height="60" fill="#6d8f3f"/>
+              <g stroke="#55702f" stroke-width="3">
+                <line x1="20" y1="180" x2="90" y2="122"/><line x1="80" y1="180" x2="130" y2="122"/>
+                <line x1="150" y1="180" x2="180" y2="122"/><line x1="230" y1="180" x2="240" y2="122"/><line x1="300" y1="180" x2="290" y2="122"/>
+              </g>
+              <g>
+                <rect x="216" y="66" width="52" height="36" fill="#c98d4b"/>
+                <polygon points="210,68 242,44 274,68" fill="#a34d28"/>
+                <rect x="236" y="82" width="12" height="20" fill="#6e3a1a"/>
+              </g>
+              <g stroke="#ffd23e" stroke-width="3" stroke-linecap="round">
+                <line x1="60" y1="112" x2="60" y2="96"/><line x1="84" y1="112" x2="84" y2="96"/><line x1="120" y1="112" x2="120" y2="96"/><line x1="160" y1="112" x2="160" y2="96"/>
+              </g>
+            </g>
+            <g data-scene="10" style="display:none">
+              <rect x="0" y="146" width="320" height="34" fill="#3c4454"/>
+              <rect x="52" y="102" width="120" height="46" fill="#5a6580"/>
+              <polygon points="52,102 92,84 132,102" fill="#454f66"/>
+              <rect x="196" y="66" width="16" height="82" fill="#5a6580"/>
+              <rect x="228" y="52" width="16" height="96" fill="#5a6580"/>
+              <g fill="#cfd8ea" opacity="0.8">
+                <circle cx="204" cy="52" r="9"/><circle cx="216" cy="42" r="12"/><circle cx="236" cy="36" r="10"/><circle cx="250" cy="26" r="13"/>
+              </g>
+              <g fill="#ffd23e"><rect x="66" y="116" width="10" height="10"/><rect x="88" y="116" width="10" height="10"/><rect x="110" y="116" width="10" height="10"/><rect x="140" y="116" width="10" height="10"/></g>
+            </g>
+            <g data-scene="11" style="display:none">
+              <rect x="0" y="152" width="320" height="28" fill="#232c42"/>
+              <g>
+                <rect x="34" y="84" width="40" height="68" fill="#3a4a75"/>
+                <rect x="86" y="56" width="48" height="96" fill="#2f3f66"/>
+                <rect x="146" y="96" width="36" height="56" fill="#3a4a75"/>
+                <rect x="194" y="66" width="52" height="86" fill="#35497a"/>
+                <rect x="258" y="92" width="38" height="60" fill="#2f3f66"/>
+              </g>
+              <g fill="#ffd23e">
+                <rect x="44" y="94" width="7" height="7"/><rect x="58" y="110" width="7" height="7"/><rect x="44" y="126" width="7" height="7"/>
+                <rect x="96" y="68" width="7" height="7"/><rect x="112" y="84" width="7" height="7"/><rect x="96" y="102" width="7" height="7"/><rect x="112" y="120" width="7" height="7"/>
+                <rect x="156" y="106" width="7" height="7"/><rect x="156" y="124" width="7" height="7"/>
+                <rect x="206" y="78" width="7" height="7"/><rect x="224" y="94" width="7" height="7"/><rect x="206" y="112" width="7" height="7"/><rect x="224" y="128" width="7" height="7"/>
+                <rect x="268" y="102" width="7" height="7"/><rect x="268" y="120" width="7" height="7"/>
+              </g>
+              <circle cx="292" cy="30" r="11" fill="#e8ecf4"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="era-head">
+          <span class="era-name" id="eraName">ビッグバン</span>
+          <span class="era-year" id="eraYear">138億年前</span>
+        </div>
+        <p class="era-desc" id="eraDesc"></p>
+
+        <div class="power-row" id="powerRow">
+          <button class="power-btn" id="boostBtn" type="button">神の力を使う：この選択の成功率 +30%</button>
+          <p class="power-note" id="powerNote">神の力は あと3回 使えます（成功率アップ／失敗のやり直し 共通）</p>
+        </div>
+
+        <div class="choices" id="choicesBox"></div>
+
+        <div class="outcome" id="outcomeBox" role="status"></div>
+
+        <div class="mut-box" id="mutBox">
+          <p class="mut-title">積み重なった異変（この宇宙の仕様）</p>
+          <div class="mut-list" id="mutList"></div>
+          <ul class="chaos-effects" id="chaosEffects"></ul>
+        </div>
+      </section>
+
+      <!-- ======== result ======== -->
+      <div class="fail-splash" id="failSplash">
+        <p class="fs-small">HISTORY ENDED</p>
+        <p class="fs-big" id="failSplashText">地球は誕生しませんでした</p>
+      </div>
+      <section class="panel hidden" id="resultPanel">
+        <div class="result-card" id="resultCard">
+          <span class="new-tag">図鑑 NEW!</span>
+          <p class="ending-label">到達した結末</p>
+          <h2 class="result-title" id="resultTitle">現在に到達しました</h2>
+          <p class="shogo-label">あなたの称号</p>
+          <p class="shogo" id="shogoText">伝説の宇宙係</p>
+          <div class="rate-row">
+            <span class="rate-num" id="rateNum">0%</span>
+            <span class="rate-label">歴史改変率</span>
+          </div>
+          <p class="result-sub" id="resultSub"></p>
+          <dl class="facts">
+            <div><dt>到達した年</dt><dd id="factYear">—</dd></div>
+            <div><dt>一番変だった出来事</dt><dd id="factWeird">—</dd></div>
+            <div><dt>追加されたカオス条件</dt><dd id="factChaos">なし</dd></div>
+            <div><dt>人類の状態</dt><dd id="factHuman">—</dd></div>
+            <div><dt>結果</dt><dd id="factScore">—</dd></div>
+          </dl>
+        </div>
+        <button class="share-btn" id="shareBtn" type="button">結果をXに投稿する</button>
+        <button class="big-btn" id="retryBtn" type="button">もう一度宇宙を作る</button>
+      </section>
+
+      <!-- ======== zukan ======== -->
+      <section class="panel" id="zukanPanel">
+        <div class="zukan-head">
+          <h2 class="zukan-title">結末図鑑</h2>
+          <span class="zukan-count" id="zukanCount">0 / 50</span>
+        </div>
+        <div class="zukan-grid" id="zukanGrid"></div>
+      </section>
+
+      <!-- ======== log ======== -->
+      <section class="panel hidden" id="logPanel">
+        <h2 class="log-title">歴史ログ</h2>
+        <p class="log-empty" id="logEmpty">まだ何も起きていません。宇宙はこれからです。</p>
+        <ul class="log" id="logList"></ul>
+        <p style="margin:14px 0 0;"><button class="ghost-btn hidden" id="logRetryBtn" type="button">もう一度宇宙を作る</button></p>
+      </section>
+    </main>
+
+    <script>
+      "use strict";
+
+      /* ============ 時代データ（選択肢タイプ） ============ */
+      /* d = {stab, life, civ, chaos} の変化量 */
+      var STAGES = [
+        {
+          name: "ビッグバン", year: "138億年前", scene: 0,
+          desc: "宇宙が始まる瞬間。膨張のしかたひとつで、この先138億年のすべてが決まる。",
+          failTitle: "宇宙は誕生しませんでした",
+          choices: [
+            { label: "ゆっくり膨らませる", sub: "安全第一。地味だが確実。", rate: 90,
+              ok: { text: "宇宙がちょうどよく膨らみ始めた。138億年の物語、スタート。", d: { stab: 6 } },
+              ng: { text: "膨張が途中で止まりかけた。なんとか持ち直したが、宇宙にヒビが入った。", d: { stab: -14 }, mut: "宇宙にヒビが入っている" } },
+            { label: "一気に膨らませる", sub: "ド派手に始める。宇宙の形がゆがむかも。", rate: 55,
+              ok: { text: "爆発的に膨らんだ！ 宇宙は広大になり、後の銀河の材料がたっぷりできた。", d: { stab: 2, chaos: 14 } },
+              ng: { text: "膨らみすぎて宇宙が薄まった。あわてて密度を戻したが、かなり無理をした。", d: { stab: -24 }, mut: "宇宙が少し薄い" } },
+            { label: "膨張を宇宙自身に任せる", sub: "なるようになる。神はサイコロを振る。", rate: 70,
+              ok: { text: "宇宙は自分のペースで膨らみ始めた。意外としっかりしている。", d: { stab: 4, chaos: 6 } },
+              ng: { text: "宇宙が膨らむのをサボった。締め切り間際の勢いでなんとか形になった。", d: { stab: -16 } } }
+          ]
+        },
+        {
+          name: "星の誕生", year: "約134億年前", scene: 1,
+          desc: "宇宙に漂う水素ガスが集まり、最初の星が灯ろうとしている。",
+          failTitle: "星は生まれませんでした",
+          choices: [
+            { label: "静かにガスを集める", sub: "コツコツ集めて、確実に点火する。", rate: 85,
+              ok: { text: "最初の星が灯った。暗い宇宙に光が増えていく。", d: { stab: 6 } },
+              ng: { text: "点火に3回失敗した。4回目でなんとか灯ったが、星が少し臆病になった。", d: { stab: -13 }, mut: "星が少し臆病" } },
+            { label: "巨大な星を作る", sub: "大きいことはいいことだ。多分。", rate: 50,
+              ok: { text: "超巨大な星が誕生！ その光は宇宙の果てまで届いた。", d: { stab: 0, chaos: 16 } },
+              ng: { text: "大きすぎて星が自重でつぶれかけた。なんとか持ちこたえたが寿命は短そうだ。", d: { stab: -22 }, mut: "星が大きすぎる" } },
+            { label: "星をたくさん作る", sub: "数で勝負。夜空がにぎやかになる。", rate: 65,
+              ok: { text: "無数の星が一斉に灯った。宇宙が一気ににぎやかになった。", d: { stab: 3, chaos: 8 } },
+              ng: { text: "作りすぎて星同士がぶつかり始めた。交通整理が大変な宇宙になった。", d: { stab: -18 }, mut: "星同士がよくぶつかる" } }
+          ]
+        },
+        {
+          name: "銀河の形成", year: "約130億年前", scene: 2,
+          desc: "無数の星が重力で集まり、銀河の形を作ろうとしている。",
+          failTitle: "銀河はできませんでした",
+          choices: [
+            { label: "ゆっくり回して形作る", sub: "丁寧に渦巻かせる。王道の銀河。", rate: 85,
+              ok: { text: "星々が集まり、銀河が形になった。我々の天の川銀河もこの頃に生まれる。", d: { stab: 6 } },
+              ng: { text: "回転が合わず、銀河がいびつな形になった。まあ、個性と言えなくもない。", d: { stab: -13 }, mut: "銀河の形がいびつ" } },
+            { label: "高速回転で渦巻きを強める", sub: "ぐるぐるに巻く。目が回る銀河。", rate: 60,
+              ok: { text: "見事な渦巻銀河が完成！ 回転の勢いで星の材料もよく混ざった。", d: { stab: 2, chaos: 10 } },
+              ng: { text: "回しすぎて星が外側に飛んでいった。拾い集めるのに数億年かかった。", d: { stab: -19 }, mut: "銀河が渦巻きすぎている" } },
+            { label: "銀河同士を合体させる", sub: "大は小を兼ねる。くっつけて大きくする。", rate: 45,
+              ok: { text: "銀河の大合体に成功！ 巨大銀河が誕生し、星の数も倍増した。", d: { stab: 0, chaos: 18 } },
+              ng: { text: "合体の衝撃で星々が大混乱。銀河はなんとか1つになったが、内情はぐちゃぐちゃだ。", d: { stab: -24 }, mut: "銀河の中がぐちゃぐちゃ" } }
+          ]
+        },
+        {
+          name: "太陽の誕生", year: "約46億年前", scene: 3,
+          desc: "銀河の片隅でガス雲が縮み始め、新しい星が生まれようとしている。",
+          failTitle: "太陽は生まれませんでした",
+          choices: [
+            { label: "ちょうどいい重力で縮める", sub: "教科書どおりの太陽を作る。", rate: 85,
+              ok: { text: "太陽が安定して燃え始めた。これが我々の太陽系の中心になる。", d: { stab: 6 } },
+              ng: { text: "点火が不安定で、太陽が明滅を繰り返した。なんとか安定したが、少し情緒不安定な太陽になった。", d: { stab: -13 }, mut: "太陽が情緒不安定" } },
+            { label: "太陽を2つ作る", sub: "明るさ2倍。洗濯物はよく乾く。", rate: 40,
+              ok: { text: "太陽が2つ生まれた！ 明るい。暑い。でも生命には悪くない環境だ。", d: { stab: -2, chaos: 22 }, mut: "太陽が2つある", flag: "sun2" },
+              ng: { text: "2つの太陽が重力で喧嘩を始めた。周囲の惑星の材料が全部吹き飛ばされかけた。", d: { stab: -25 } } },
+            { label: "大きめの太陽にする", sub: "パワー重視。燃費は悪い。", rate: 60,
+              ok: { text: "大きめの太陽が完成。光と熱がたっぷりで、惑星づくりがはかどる。", d: { stab: 3, chaos: 8 } },
+              ng: { text: "大きすぎて近くの材料が蒸発した。太陽系の予定地が少し痩せてしまった。", d: { stab: -18 }, mut: "太陽が少し大きすぎる" } }
+          ]
+        },
+        {
+          name: "地球の誕生", year: "約45億年前", scene: 4,
+          desc: "小さな岩石同士がぶつかり合って成長し、惑星になろうとしている。ここが一番の山場。巨大な惑星が接近中だ。どうしますか？",
+          failTitle: "地球は誕生しませんでした",
+          choices: [
+            { label: "岩石を丁寧に集める", sub: "コツコツ積み上げて惑星にする。", rate: 85,
+              ok: { text: "岩石が集まり、地球ができた。青い惑星の物語が始まる。", d: { stab: 6 } },
+              ng: { text: "集めた岩石が何度も崩れた。なんとか惑星になったが、地表はデコボコだ。", d: { stab: -13 }, mut: "地球の地表がデコボコ" } },
+            { label: "接近中の惑星をぶつける", sub: "衝突の勢いで月を作る。大博打。", rate: 50,
+              ok: { text: "大衝突！ 破片が集まって月が生まれた。ただし、少し大きすぎる月だ。", d: { stab: 0, chaos: 16 }, mut: "月が大きすぎる", flag: "moon" },
+              ng: { text: "ぶつけ方が悪く、地球の材料が四散しかけた。必死に集め直して、なんとか惑星の形を保った。", d: { stab: -24 } } },
+            { label: "氷の惑星を取り込む", sub: "将来の海の材料を先に仕入れる。", rate: 65,
+              ok: { text: "氷を取り込んで、水の豊かな惑星になった。海と生命の下準備は万全だ。", d: { stab: 3, life: 10 } },
+              ng: { text: "氷が多すぎて惑星が冷えすぎた。溶かすのに数億年余計にかかった。", d: { stab: -17 }, mut: "地球が冷えやすい" } }
+          ]
+        },
+        {
+          name: "海と生命", year: "約40億年前", scene: 5,
+          desc: "地球が冷えて海ができ、生命の材料が水中で混ざり合っている。あとは「きっかけ」だけだ。",
+          failTitle: "生命は生まれませんでした",
+          choices: [
+            { label: "温かい浅瀬で混ぜる", sub: "太陽の光と波の力で、じっくり反応させる。", rate: 85,
+              ok: { text: "海の中で最初の生命が生まれた。すべてはここから始まる。", d: { stab: 6, life: 22 } },
+              ng: { text: "反応がなかなか進まなかった。予定より数億年遅れて、ようやく生命らしきものができた。", d: { stab: -12, life: 10 }, mut: "生命の誕生が遅れた" } },
+            { label: "隕石で材料を運び込む", sub: "宇宙からの宅配便。量は多いが荒っぽい。", rate: 55,
+              ok: { text: "隕石が生命の材料を大量に運んできた！ 生命が一気に増え始めた。", d: { stab: 0, life: 34, chaos: 10 } },
+              ng: { text: "隕石が大きすぎて海が蒸発しかけた。材料は届いたが、生命づくりは振り出しに近くなった。", d: { stab: -21, life: 6 } } },
+            { label: "深海の熱水に任せる", sub: "光の届かない深海で、静かに育てる。", rate: 65,
+              ok: { text: "深海で生命が静かに育ち始めた。たくましい生命の系統ができた。", d: { stab: 3, life: 28 } },
+              ng: { text: "熱水が熱すぎて材料が焦げた。場所を変えてやり直し、生命はなんとか生まれた。", d: { stab: -17, life: 14 }, mut: "生命が熱に強い" } }
+          ]
+        },
+        {
+          name: "生命の陸上進出", year: "約4億年前", scene: 6,
+          desc: "海の生き物たちが、誰もいない陸地に目を向け始めた。陸に上がるかどうかは、進化の大勝負だ。",
+          failTitle: "生命は海から出ませんでした",
+          choices: [
+            { label: "勇気を出して上陸させる", sub: "誰もいない陸地は、チャンスだらけ。", rate: 75,
+              ok: { text: "生命が陸に上がった！ 森と草原の時代が始まる。", d: { stab: 5, life: 16 } },
+              ng: { text: "上陸したものの、半分くらいは海に戻った。出たり入ったり、忙しい進化になった。", d: { stab: -12, life: 8 }, mut: "生き物が陸と海を行ったり来たり" } },
+            { label: "海で暮らし続けさせる", sub: "陸は危険。海で文明を作ればいい。", rate: 60,
+              ok: { text: "生命は海に残る道を選んだ。やがて海の中で暮らす知的生命が育っていく。", d: { stab: 2, life: 18, chaos: 14 }, mut: "人類が海で暮らしている", flag: "sea" },
+              ng: { text: "海に残ろうとしたが、浅瀬が干上がって大混乱。結局バラバラに進化することになった。", d: { stab: -18, life: 6 } } },
+            { label: "半分だけ上陸させる", sub: "両方に保険をかける堅実策。", rate: 85,
+              ok: { text: "陸と海の両方に生命が広がった。多様性は正義だ。", d: { stab: 5, life: 14 } },
+              ng: { text: "半分と言ったのに、ほとんどが海に戻った。陸組は少数精鋭でやっていくことになった。", d: { stab: -11, life: 8 } } }
+          ]
+        },
+        {
+          name: "恐竜の時代", year: "約2億3,000万年前", scene: 7,
+          desc: "恐竜が地上を支配している。ただし空の彼方では、大きな隕石が地球に接近中だ。どうしますか？",
+          failTitle: "生命はやり直しになりました",
+          choices: [
+            { label: "隕石を落とす", sub: "恐竜の時代を終わらせ、哺乳類にバトンを渡す。", rate: 80,
+              ok: { text: "隕石が落ち、恐竜の時代が終わった。小さな哺乳類たちの時代が始まる。", d: { stab: 5, life: 10 } },
+              ng: { text: "隕石が思ったより大きく、被害が広がりすぎた。生命はなんとか生き残ったが、数は激減した。", d: { stab: -16, life: -6 }, mut: "生命の数が激減した" } },
+            { label: "隕石をそらす", sub: "恐竜を生き残らせる。歴史が大きく変わる。", rate: 60,
+              ok: { text: "隕石がそれて、恐竜が生き残った！ 恐竜の時代はまだまだ続く。", d: { stab: 2, life: 14, chaos: 16 }, mut: "恐竜が生き残った", flag: "dinoAlive" },
+              ng: { text: "そらしきれず、隕石の破片が大量に降り注いだ。恐竜も哺乳類も大打撃を受けた。", d: { stab: -20, life: -4 } } },
+            { label: "隕石を大きくする", sub: "どうせならド派手に。やりすぎ注意。", rate: 35,
+              ok: { text: "隕石が巨大化して直撃！ ……したが、生命は奇跡的に深海で生き残った。歴史は強引に続く。", d: { stab: -6, life: 4, chaos: 22 }, mut: "生命が深海に避難した" },
+              ng: { text: "大きすぎた。地球の生命がほぼ全滅しかけた。深海の微生物だけが、かろうじて生き残った。", d: { stab: -28, life: -10 }, mut: "生命がほぼ微生物だけになった" } }
+          ],
+          specialChoice: {
+            needChaos: 30,
+            label: "恐竜に文字を教える", sub: "混沌度が高まり、恐竜が知性を求め始めた。", rate: 45,
+            ok: { text: "恐竜が文字を発明し、文明を持ち始めた！ 恐竜の都市が次々に生まれていく。", d: { stab: 0, life: 8, civ: 30, chaos: 14 }, mut: "恐竜が文明を持った", flag: "dino", rare: true },
+            ng: { text: "恐竜は文字より肉を選んだ。授業は大混乱に終わり、教師役の恐竜が行方不明になった。", d: { stab: -18, chaos: 8 }, mut: "恐竜が文字の授業を放棄した" }
+          }
+        },
+        {
+          name: "人類の誕生", year: "約700万年前", scene: 8,
+          desc: "森のサルに似た生き物が、ふと立ち上がろうとしている。両手が空くと、未来が変わる。",
+          failTitle: "人類は繁栄しませんでした",
+          choices: [
+            { label: "立ち上がらせる", sub: "二足歩行で両手を自由にする。王道ルート。", rate: 80,
+              ok: { text: "人類の祖先が立ち上がった！ 両手が自由になり、道具の時代への道が開けた。", d: { stab: 5, life: 14, civ: 8 } },
+              ng: { text: "立ち上がることには成功したが、ときどき四つ足に戻る。気分しだいの二足歩行になった。", d: { stab: -12, life: 8 }, mut: "人類がときどき四つ足に戻る" } },
+            { label: "道具を置いておく", sub: "石器をそっと置いて、気づくのを待つ。", rate: 65,
+              ok: { text: "人類は道具に目覚めた！ 石を加工し、火を使い、社会が大きくなっていく。", d: { stab: 3, life: 10, civ: 18 } },
+              ng: { text: "道具を投げて遊ぶだけだった。技術の芽は出たが、実用化はまだ先になりそうだ。", d: { stab: -15, civ: 4 }, mut: "人類が道具で遊んでばかりいる" } },
+            { label: "猫をそばに置く", sub: "理由はない。なんとなく、猫を。", rate: 45,
+              ok: { text: "人類は猫と暮らし始めた。狩りの腕は上がり、心も豊かになった。……猫の方が偉そうだが。", d: { stab: 2, life: 10, chaos: 16 }, mut: "人類が猫と暮らしている", flag: "catFriend" },
+              ng: { text: "猫は気まぐれに去っていった。人類は少し寂しくなったが、まあ元気だ。", d: { stab: -14, chaos: 6 } } }
+          ]
+        },
+        {
+          name: "農耕と文明", year: "約1万年前", scene: 9,
+          desc: "人類が植物を育てることを覚え、定住と村作りが始まろうとしている。",
+          failTitle: "人類は繁栄しませんでした",
+          choices: [
+            { label: "種をまいて農耕を始める", sub: "食料が安定すれば、人口も文明も伸びる。", rate: 85,
+              ok: { text: "農耕が始まり、村ができた。文明の土台ができあがる。", d: { stab: 6, civ: 22 } },
+              ng: { text: "まいた種の半分が鳥に食べられた。残りでなんとか収穫したが、村はしばらく節約生活だ。", d: { stab: -12, civ: 8 }, mut: "村が節約生活をしている" } },
+            { label: "村を大きくしていく", sub: "人を集めて、都市の原型を作る。", rate: 60,
+              ok: { text: "村が都市へと成長した！ 役割分担が生まれ、文明が加速していく。", d: { stab: 2, civ: 34, chaos: 8 } },
+              ng: { text: "急に人が増えすぎて村が大混乱。畑も道も足りなくなった。立て直しに数百年かかった。", d: { stab: -19, civ: 10 }, mut: "村中が畑になった" } },
+            { label: "狩りの暮らしを続ける", sub: "農耕より狩り。自由な生き方。", rate: 70,
+              ok: { text: "狩りの技術が極まり、人類は広い大地に広がった。文明の形は違えど、繁栄はしている。", d: { stab: 4, life: 12, civ: 6 } },
+              ng: { text: "獲物が減って村が痩せていった。あわてて農耕を始めたが、出遅れは大きい。", d: { stab: -16, civ: 4 }, mut: "文明の発達が出遅れた" } }
+          ]
+        },
+        {
+          name: "産業革命", year: "約250年前", scene: 10,
+          desc: "蒸気機関が完成間近。機械の力で社会が大きく変わろうとしている。",
+          failTitle: "人類は繁栄しませんでした",
+          choices: [
+            { label: "蒸気機関を広める", sub: "工場と汽車で、社会を一気に近代化。", rate: 80,
+              ok: { text: "機械が動き出し、社会が大きく変わった。現代へのラストスパートだ。", d: { stab: 5, civ: 24 } },
+              ng: { text: "蒸気機関が元気すぎて、汽車が予定より3県先まで止まらなかった。通勤が大変な時代になった。", d: { stab: -14, civ: 14 }, mut: "汽車が3県先まで止まらない" } },
+            { label: "一気に近代化する", sub: "工場も鉄道も電力も、全部まとめて進める。", rate: 50,
+              ok: { text: "近代化が一気に進んだ！ 文明は数百年分ジャンプして現代に近づいた。", d: { stab: -2, civ: 42, chaos: 14 } },
+              ng: { text: "急ぎすぎて社会がついてこられなかった。工場は煙を吐き、街は大混乱。それでも文明は前に進んだ。", d: { stab: -22, civ: 18 }, mut: "近代化が急ぎすぎた" } },
+            { label: "ゆっくり機械化する", sub: "安全運転。社会の負担は小さい。", rate: 90,
+              ok: { text: "機械化が着実に進んだ。派手さはないが、誰も困らない近代化だ。", d: { stab: 6, civ: 14 } },
+              ng: { text: "ゆっくりしすぎて、職人たちが機械を警戒し始めた。導入は進んだが、少しだけ遅れた。", d: { stab: -10, civ: 8 } } }
+          ]
+        },
+        {
+          name: "現在", year: "2026年", scene: 11,
+          desc: "138億年の最終地点。ここを乗り越えれば、この宇宙の歴史が完成する。最後の選択だ。",
+          failTitle: "人類は繁栄しませんでした",
+          choices: [
+            { label: "このまま完成させる", sub: "ここまでの歴史を、そのまま現在にする。", rate: 85,
+              ok: { text: "現在に到達した。138億年のシミュレーション、完走！", d: { stab: 5, civ: 10 } },
+              ng: { text: "完成直前で時代が少し迷子になった。なんとか現在にたどり着いたが、何かが少しだけおかしい現在になった。", d: { stab: -12, chaos: 8 }, mut: "現在が少しだけおかしい" } },
+            { label: "丁寧に仕上げる", sub: "細部まで整えて、きれいな現在にする。", rate: 90,
+              ok: { text: "歴史がきれいに仕上がった。教科書に載せたいくらいの現在だ。", d: { stab: 6, civ: 8 } },
+              ng: { text: "丁寧にしすぎて締め切りに遅れかけた。最後は勢いで仕上げた現在になった。", d: { stab: -10 } } },
+            { label: "最後にひと暴れする", sub: "完成直前に、大きなサプライズを仕込む。", rate: 40,
+              ok: { text: "最後の大暴れが大成功！ 誰も予想しなかった、とんでもない現在が完成した。", d: { stab: -2, chaos: 26 }, mut: "現在に大きなサプライズがある", flag: "bigSurprise" },
+              ng: { text: "暴れすぎて現在が少し壊れた。修理はしたが、痕跡は残ったまま現在に突入した。", d: { stab: -20, chaos: 14 }, mut: "現在の修理痕が残っている" } }
+          ]
+        }
+      ];
+
+      /* ============ レア・緊急イベント（割り込み） ============ */
+      var ALIEN_EVENT = {
+        name: "宇宙人との接触", year: "年代不明", scene: "alien", interlude: true,
+        desc: "突然、空に光る円盤が現れた。乗っている者たちは、どうやら文明の技術を渡したがっている。予定にはなかった訪問者だ。どうしますか？",
+        failTitle: "人類は繁栄しませんでした",
+        choices: [
+          { label: "文明を受け取る", sub: "火・暦・謎の発光装置まで、全部もらう。", rate: 75,
+            ok: { text: "交信に成功！ 宇宙人は文明一式を授けて帰っていった。歴史の教科書が数章分すっ飛んだ。", d: { stab: 2, civ: 38, chaos: 12 }, mut: "宇宙人が文明を授けた", flag: "alien", rare: true },
+            ng: { text: "受け取ったが、説明書が宇宙語で読めない。人類は絵だけを見て使い方を推測することになった。", d: { stab: -10, civ: 14, chaos: 8 }, mut: "宇宙人の説明書が読めない", flag: "alien" } },
+          { label: "丁重に見送る", sub: "自分たちの力で進む。それが人類の意地。", rate: 90,
+            ok: { text: "宇宙人は「がんばれ」と言って帰っていった。文明は自力で進むことになった。", d: { stab: 5 } },
+            ng: { text: "見送るつもりが、置き土産の装置が勝手に起動した。よく分からない技術が村に広まってしまった。", d: { stab: -8, civ: 10, chaos: 10 }, mut: "出所不明の技術が広まった" } },
+          { label: "宇宙語で交渉する", sub: "もっと上位の技術を狙う。強欲な人類。", rate: 45,
+            ok: { text: "交渉成立！ 宇宙人は感心して、上位技術まで授けてくれた。文明が跳ね上がった。", d: { stab: 0, civ: 52, chaos: 16 }, mut: "宇宙人の上位技術を手に入れた", flag: "alien", rare: true },
+            ng: { text: "交渉が決裂し、宇宙人は「まだ早い」と言って帰ってしまった。授与はなし。まあ、来ただけでもすごい。", d: { stab: -12 } } }
+        ]
+      };
+
+      var CAT_EVENT = {
+        name: "猫の来訪", year: "年代不明", scene: 8, interlude: true,
+        desc: "混沌とした時代の中、どこからともなく現れた猫が、人類の前に座った。その目には、ただならぬ知性が宿っている。どうしますか？",
+        failTitle: "人類は繁栄しませんでした",
+        choices: [
+          { label: "ごはんを出す", sub: "最高級の魚を用意する。人類の誠意を見せる。", rate: 70,
+            ok: { text: "猫はごはんを食べ、満足げに人類の頂点へ収まった。気づけば人類は、猫に仕えることで繁栄する道を選んでいた。", d: { stab: 2, life: 8, chaos: 18 }, mut: "猫が世界を支配した", flag: "cat", rare: true },
+            ng: { text: "猫は魚を一口食べて去っていった。お気に召さなかったらしい。人類は魚の質を反省した。", d: { stab: -10, chaos: 6 } } },
+          { label: "様子を見る", sub: "下手に刺激しない。静観が一番。", rate: 85,
+            ok: { text: "猫はしばらく人類を観察し、やがて集落の守り神のような存在になった。", d: { stab: 4, chaos: 8 }, mut: "集落に猫の守り神がいる", flag: "catFriend" },
+            ng: { text: "様子を見すぎて、猫がいつの間にか村長の椅子に座っていた。誰も文句は言わなかった。", d: { stab: -6, chaos: 12 }, mut: "猫が村長の椅子に座っている", flag: "cat" } },
+          { label: "追い払う", sub: "人類の威厳を見せる。……勝てるのか？", rate: 55,
+            ok: { text: "猫はあっさり去っていった。人類の威厳は守られた。多分。", d: { stab: 4 } },
+            ng: { text: "猫は去らなかった。それどころか仲間を連れてきた。人類は猫と共存する道を探り始めた。", d: { stab: -12, chaos: 12 }, mut: "猫が仲間を連れてきた", flag: "catFriend" } }
+        ]
+      };
+
+      /* ============ 分岐ルート専用時代 ============ */
+      /* 大きな異変（フラグ）が立っていると、その時代は通常版ではなく専用版に差し替わる。
+         キーは通常時代の番号（0始まり）。優先度は 宇宙人 > 恐竜文明 > 海の人類 > 猫の支配 > 二つの太陽 > 大きな月 > 猫との共生。 */
+      var ALIEN_PATH = {
+        9: {
+          name: "宇宙技術と村", year: "宇宙人来訪のあと", scene: 9, branch: "宇宙人ルート",
+          desc: "宇宙人が文明を授けたため、農耕の始まりは通常とはまるで違う。村には発光する装置と、読みかけの宇宙語の説明書がある。授かった技術をどう使う？",
+          failTitle: "人類は繁栄しませんでした",
+          choices: [
+            { label: "宇宙船の使い方を学ぶ", sub: "まずは基礎から。宇宙人先生の授業を受ける。", rate: 85,
+              ok: { text: "人類は宇宙船の操縦を覚えた！ 村の移動手段が一気に宇宙時代になった。", d: { stab: 5, civ: 24 }, flag: "alienAlly" },
+              ng: { text: "授業中に誰かがワープボタンを押した。村長が一瞬だけ宇宙に行き、無事帰ってきた。", d: { stab: -12, civ: 10, chaos: 6 }, mut: "村長が一度宇宙に行った" } },
+            { label: "授かった技術で畑を自動化する", sub: "光る機械に種まきから収穫まで任せる。", rate: 60,
+              ok: { text: "自動畑が完成！ 食料があふれ、文明が大きく進んだ。ただし機械の気分次第なところはある。", d: { stab: 2, civ: 36, chaos: 10 }, flag: "alienTech", mut: "畑が自動化されている" },
+              ng: { text: "機械が暴走し、畑が高速で回転し始めた。収穫はできたが、村中が目を回している。", d: { stab: -19, civ: 12, chaos: 8 }, mut: "授かった機械がたまに暴走する" } },
+            { label: "宇宙人と一緒に暮らす", sub: "来訪者を村に迎え入れ、共同生活を始める。", rate: 70,
+              ok: { text: "宇宙人と人類の共同生活が始まった。言葉は通じなくても、夕食の好みは合うらしい。", d: { stab: 3, civ: 18, chaos: 10 }, flag: "alienAlly", mut: "村に宇宙人が住んでいる" },
+              ng: { text: "生活リズムの違いで大騒ぎになった。宇宙人は3時間おきに昼寝をするので、会議が進まない。", d: { stab: -14, civ: 8, chaos: 8 }, mut: "村の会議が宇宙人の昼寝待ち" } }
+          ]
+        },
+        10: {
+          name: "宇宙工場の時代", year: "産業革命の代わり", scene: 10, branch: "宇宙人ルート",
+          desc: "蒸気機関ではなく、宇宙人の技術が社会を変えようとしている。反重力と光る部品だらけの、通常とは違う近代化だ。",
+          failTitle: "人類は繁栄しませんでした",
+          choices: [
+            { label: "宇宙工場を建てる", sub: "浮く部品と光るラインで、大量生産を始める。", rate: 80,
+              ok: { text: "宇宙工場が稼働！ 製品が宙を舞いながら完成していく、不思議な近代化が進んだ。", d: { stab: 5, civ: 26 }, flag: "alienTech" },
+              ng: { text: "ラインの重力設定を間違え、製品が全部天井に張り付いた。回収に1年かかった。", d: { stab: -14, civ: 14 }, mut: "工場の天井に製品が張り付いている" } },
+            { label: "反重力機関を量産する", sub: "乗り物全部を浮かせる。文明が跳ね上がる大勝負。", rate: 50,
+              ok: { text: "反重力機関の量産に成功！ 人類の移動が一変し、文明は宇宙時代へ突入した。", d: { stab: -2, civ: 44, chaos: 16 }, flag: "alienTech", mut: "乗り物が全部浮いている" },
+              ng: { text: "浮きすぎて街の乗り物が雲まで上昇した。引き戻すのに宇宙人の助けが要った。", d: { stab: -22, civ: 18, chaos: 10 }, mut: "乗り物がたまに雲まで浮く" } },
+            { label: "宇宙人と友好条約を結ぶ", sub: "技術より関係を固める。星同士の約束。", rate: 85,
+              ok: { text: "友好条約が結ばれた！ 宇宙人は正式な同盟者となり、技術支援も続くことになった。", d: { stab: 6, civ: 16 }, flag: "alienAlly", mut: "宇宙人と友好条約がある" },
+              ng: { text: "条約書の翻訳を間違え、「永遠の昼寝の約束」になってしまった。まあ、平和ではある。", d: { stab: -10, civ: 8, chaos: 8 }, mut: "条約が昼寝の約束になっている" } }
+          ]
+        },
+        11: {
+          name: "星間移住か、地球か", year: "2026年", scene: 11, branch: "宇宙人ルート",
+          desc: "138億年の最終地点。ただしこの歴史では、現在は通常の現在ではない。宇宙船が空に浮かぶ世界で、最後の選択をする。",
+          failTitle: "人類は繁栄しませんでした",
+          choices: [
+            { label: "地球で宇宙人と暮らし続ける", sub: "同盟の現在として、このまま完成させる。", rate: 85,
+              ok: { text: "現在に到達した。空には宇宙船、隣には宇宙人。138億年かけてできた、星と星の同盟の現在だ。", d: { stab: 5, civ: 12 }, flag: "alienAlly" },
+              ng: { text: "完成直前、宇宙人の記念式典と人類の式典が同日に重なった。なんとか両方こなして現在に突入した。", d: { stab: -12, chaos: 8 }, mut: "現在が少しだけおかしい" } },
+            { label: "星間移住を始める", sub: "希望者を募り、別の星へ旅立つ。", rate: 55,
+              ok: { text: "星間移住が始まった！ 人類の一部が星々へ旅立ち、歴史は銀河規模に広がった。", d: { stab: 0, civ: 22, chaos: 18 }, flag: "alienTech", mut: "人類の一部が星へ移住した" },
+              ng: { text: "移住船の行き先設定を間違え、全員が隣の星の温泉地に着いた。まあ、悪くない現在だ。", d: { stab: -16, civ: 10, chaos: 10 }, mut: "移住先が温泉地だった" } },
+            { label: "最後にひと暴れする", sub: "完成直前に、大きなサプライズを仕込む。", rate: 40,
+              ok: { text: "最後の大暴れが大成功！ 誰も予想しなかった、とんでもない現在が完成した。", d: { stab: -2, chaos: 26 }, mut: "現在に大きなサプライズがある", flag: "bigSurprise" },
+              ng: { text: "暴れすぎて現在が少し壊れた。修理はしたが、痕跡は残ったまま現在に突入した。", d: { stab: -20, chaos: 14 }, mut: "現在の修理痕が残っている" } }
+          ]
+        }
+      };
+
+      var DINO_PATH = {
+        8: {
+          name: "恐竜文明の拡大", year: "人類の時代の代わり", scene: 7, branch: "恐竜文明ルート",
+          desc: "恐竜が文明を持ったため、この時代の主役は人類ではない。森のサルたちは、恐竜の都市の片隅で暮らしている。どう関わる？",
+          failTitle: "人類は繁栄しませんでした",
+          choices: [
+            { label: "恐竜の都市に学びに行く", sub: "サルたちが恐竜の学校へ留学する。", rate: 75,
+              ok: { text: "サルたちが恐竜の技術を持ち帰った！ 人類の祖先は、恐竜文明の恩恵を受けて育っていく。", d: { stab: 4, life: 10, civ: 20 } },
+              ng: { text: "授業の椅子が恐竜サイズで、サルたちが机に届かなかった。学びは半分だけ身についた。", d: { stab: -12, life: 6, civ: 8 }, mut: "人類の椅子が大きすぎる" } },
+            { label: "森で静かに暮らす", sub: "恐竜とは距離を取る。平和な脇役生活。", rate: 85,
+              ok: { text: "サルたちは森で着実に数を増やした。恐竜文明の影で、人類の芽も育っている。", d: { stab: 5, life: 16 } },
+              ng: { text: "恐竜の宅地開発で森が減り、引っ越しが続いた。なんとか新しい森に落ち着いた。", d: { stab: -13, life: 8 }, mut: "人類が引っ越しばかりしている" } },
+            { label: "恐竜語を覚える", sub: "巨大な隣人と話せるようになる、大胆な試み。", rate: 55,
+              ok: { text: "恐竜語の習得に成功！ 種を超えた会話が生まれ、両者の関係が大きく進んだ。", d: { stab: 2, life: 8, civ: 28, chaos: 12 }, mut: "人類が恐竜語を話せる" },
+              ng: { text: "発音を間違え、恐竜に「おかわり」と言い続けてしまった。食料だけはたくさんもらえた。", d: { stab: -14, life: 10, chaos: 6 }, mut: "人類の恐竜語が少し変" } }
+          ]
+        },
+        9: {
+          name: "恐竜の農耕", year: "約1万年前に相当", scene: 9, branch: "恐竜文明ルート",
+          desc: "農耕を始めるのは恐竜たちだ。畑も種も、すべてが恐竜サイズ。文明の土台作りが通常とは違う規模で進む。",
+          failTitle: "人類は繁栄しませんでした",
+          choices: [
+            { label: "巨大野菜を育てる", sub: "恐竜サイズの作物で、食料を安定させる。", rate: 85,
+              ok: { text: "巨大野菜の栽培に成功！ 1個で村が1週間食べられる、豪快な農耕が始まった。", d: { stab: 6, civ: 22 } },
+              ng: { text: "野菜が育ちすぎて畑を突き破った。収穫はできたが、片付けが重労働になった。", d: { stab: -12, civ: 10 }, mut: "野菜が巨大化しやすい" } },
+            { label: "恐竜サイズの都市を広げる", sub: "道も家も特大。都市計画も特大。", rate: 60,
+              ok: { text: "恐竜の都市が大きく広がった！ 文明の規模が桁違いに成長していく。", d: { stab: 2, civ: 34, chaos: 8 } },
+              ng: { text: "都市が広がりすぎて、端から端まで3日かかるようになった。通勤する恐竜たちが疲弊した。", d: { stab: -19, civ: 12 }, mut: "都市が広すぎる" } },
+            { label: "狩りの暮らしを続ける", sub: "恐竜任せにせず、自分たちのやり方で。", rate: 70,
+              ok: { text: "狩りの技術が極まり、小さい生き物たちも広く繁栄した。文明の形は違えど、悪くない。", d: { stab: 4, life: 12, civ: 6 } },
+              ng: { text: "獲物を恐竜に横取りされ続けた。あわてて農耕を手伝い始めたが、出遅れた。", d: { stab: -16, civ: 4 }, mut: "文明の発達が出遅れた" } }
+          ]
+        },
+        10: {
+          name: "恐竜の産業革命", year: "約250年前に相当", scene: 10, branch: "恐竜文明ルート",
+          desc: "蒸気機関を完成させたのは恐竜の技術者だ。機械も工場も恐竜サイズ。近代化の音が地響きのように鳴る。",
+          failTitle: "人類は繁栄しませんでした",
+          choices: [
+            { label: "蒸気恐竜機関を広める", sub: "地響きとともに走る、巨大な機械。", rate: 80,
+              ok: { text: "蒸気恐竜機関が社会を変えた！ 大地を揺らしながら、近代化が進んでいく。", d: { stab: 5, civ: 24 } },
+              ng: { text: "機関が元気すぎて、恐竜サイズの汽車が予定より3県先まで止まらなかった。", d: { stab: -14, civ: 14 }, mut: "汽車が3県先まで止まらない" } },
+            { label: "一気に近代化する", sub: "工場も鉄道も電力も、恐竜の勢いで全部進める。", rate: 50,
+              ok: { text: "恐竜流の近代化が一気に進んだ！ 文明は数百年分ジャンプして現代に近づいた。", d: { stab: -2, civ: 42, chaos: 14 } },
+              ng: { text: "急ぎすぎて社会がついてこられなかった。煙と地響きの中、それでも文明は前に進んだ。", d: { stab: -22, civ: 18 }, mut: "近代化が急ぎすぎた" } },
+            { label: "ゆっくり機械化する", sub: "安全運転。恐竜基準では、かなりゆっくり。", rate: 90,
+              ok: { text: "機械化が着実に進んだ。派手さはないが、誰も困らない近代化だ。", d: { stab: 6, civ: 14 } },
+              ng: { text: "ゆっくりしすぎて、職人恐竜たちが機械を警戒し始めた。導入は少し遅れた。", d: { stab: -10, civ: 8 } } }
+          ]
+        },
+        11: {
+          name: "恐竜と歩む現在", year: "2026年", scene: 11, branch: "恐竜文明ルート",
+          desc: "138億年の最終地点。この歴史の現在では、恐竜と人類が並んで暮らしている。最後の選択だ。",
+          failTitle: "人類は繁栄しませんでした",
+          choices: [
+            { label: "このまま完成させる", sub: "恐竜と歩んだ歴史を、そのまま現在にする。", rate: 85,
+              ok: { text: "現在に到達した。街では恐竜がバスを運転し、人類が案内する。138億年かけてできた共存の現在だ。", d: { stab: 5, civ: 10 } },
+              ng: { text: "完成直前で時代が少し迷子になった。なんとか現在にたどり着いたが、標識が全部恐竜サイズで読みにくい現在になった。", d: { stab: -12, chaos: 8 }, mut: "現在が少しだけおかしい" } },
+            { label: "丁寧に仕上げる", sub: "共存のルールまで整えて、きれいな現在にする。", rate: 90,
+              ok: { text: "歴史がきれいに仕上がった。恐竜用の大きなドアが全施設に付いた、優しい現在だ。", d: { stab: 6, civ: 8 } },
+              ng: { text: "丁寧にしすぎて締め切りに遅れかけた。最後は勢いで仕上げた現在になった。", d: { stab: -10 } } },
+            { label: "最後にひと暴れする", sub: "完成直前に、大きなサプライズを仕込む。", rate: 40,
+              ok: { text: "最後の大暴れが大成功！ 誰も予想しなかった、とんでもない現在が完成した。", d: { stab: -2, chaos: 26 }, mut: "現在に大きなサプライズがある", flag: "bigSurprise" },
+              ng: { text: "暴れすぎて現在が少し壊れた。修理はしたが、痕跡は残ったまま現在に突入した。", d: { stab: -20, chaos: 14 }, mut: "現在の修理痕が残っている" } }
+          ]
+        }
+      };
+
+      var SEA_PATH = {
+        7: {
+          name: "海の巨大生物の時代", year: "約2億3,000万年前", scene: 5, branch: "海の人類ルート",
+          desc: "生命が海に残ったため、地上の恐竜の時代は来ない。その代わり、海では巨大な生き物たちが覇権を争っている。空からは隕石も接近中だ。",
+          failTitle: "生命はやり直しになりました",
+          choices: [
+            { label: "深海に避難する", sub: "隕石の影響が届かない、暗くて静かな場所へ。", rate: 80,
+              ok: { text: "生命は深海で隕石をやり過ごした。海の知的生命の系統は、無事に続いていく。", d: { stab: 5, life: 12 } },
+              ng: { text: "避難が遅れて浅瀬組が大打撃を受けた。深海組がなんとか系統を守った。", d: { stab: -16, life: -4 }, mut: "生命の数が減った" } },
+            { label: "巨大生物と共存する", sub: "海の王者たちと、棲み分けの約束をする。", rate: 60,
+              ok: { text: "巨大生物との棲み分けが成立！ 海の生態系が安定し、知性が育つ余裕が生まれた。", d: { stab: 2, life: 16, chaos: 12 }, mut: "巨大生物と共存している" },
+              ng: { text: "約束が伝わらず、住処を何度も追われた。引っ越しを繰り返す海の民になった。", d: { stab: -18, life: 6 } } },
+            { label: "浅瀬で一気に繁栄する", sub: "光と食料が豊富な浅瀬で、数を増やす勝負。", rate: 65,
+              ok: { text: "浅瀬で生命が爆発的に増えた！ 海全体がにぎやかになり、進化が加速した。", d: { stab: 3, life: 20, chaos: 8 } },
+              ng: { text: "増えすぎて食料の奪い合いになった。海が少し痩せてしまった。", d: { stab: -17, life: 4 }, mut: "海の食料が不足気味" } }
+          ]
+        },
+        8: {
+          name: "海の人類の誕生", year: "約700万年前に相当", scene: 5, branch: "海の人類ルート",
+          desc: "立ち上がる人類は生まれない。代わりに、海の中で道具を使い始めた知的生命が現れた。これがこの歴史の「人類」だ。",
+          failTitle: "人類は繁栄しませんでした",
+          choices: [
+            { label: "水中で道具を使わせる", sub: "貝殻とサンゴを加工する、海の石器時代。", rate: 80,
+              ok: { text: "海の人類は道具に目覚めた！ 水中での加工技術が、社会を大きくしていく。", d: { stab: 5, life: 12, civ: 10 } },
+              ng: { text: "道具が流れに流されてばかりいた。工夫してヒモを付けたら、なんとか使えるようになった。", d: { stab: -12, life: 8, civ: 4 }, mut: "道具がよく流される" } },
+            { label: "サンゴの家を作る", sub: "定住の始まり。海底に集落が生まれる。", rate: 65,
+              ok: { text: "サンゴの集落ができた！ 定住により、海の文明の土台ができあがる。", d: { stab: 3, life: 10, civ: 18 } },
+              ng: { text: "サンゴが育ちすぎて家の形が毎日変わった。住人は慣れたが、住所という概念が崩壊した。", d: { stab: -15, civ: 8, chaos: 6 }, mut: "家の形が毎日変わる" } },
+            { label: "クジラと暮らす", sub: "海の大きな隣人と、共に泳ぐ。", rate: 45,
+              ok: { text: "海の人類はクジラと暮らし始めた。移動も狩りも桁違いに速くなった。……クジラの方が偉そうだが。", d: { stab: 2, life: 12, chaos: 16 }, mut: "人類がクジラと暮らしている" },
+              ng: { text: "クジラは気まぐれに遠くへ行ってしまった。置いていかれた人類は少し寂しくなった。", d: { stab: -14, chaos: 6 } } }
+          ]
+        },
+        9: {
+          name: "海底農耕と文明", year: "約1万年前に相当", scene: 5, branch: "海の人類ルート",
+          desc: "畑は海底にある。海藻を育て、潮の流れで村同士がつながる、海の文明の始まりだ。",
+          failTitle: "人類は繁栄しませんでした",
+          choices: [
+            { label: "海藻畑を広げる", sub: "食料が安定すれば、人口も文明も伸びる。", rate: 85,
+              ok: { text: "海藻畑が広がり、海底の村ができた。海の文明の土台ができあがる。", d: { stab: 6, civ: 22 } },
+              ng: { text: "植えた海藻の半分が流れていった。残りでなんとか収穫したが、村はしばらく節約生活だ。", d: { stab: -12, civ: 8 }, mut: "村が節約生活をしている" } },
+            { label: "サンゴ都市を作る", sub: "生きる建物でできた、巨大な海底都市。", rate: 60,
+              ok: { text: "サンゴ都市が完成！ 建物が呼吸する、不思議で立派な文明の中心地になった。", d: { stab: 2, civ: 34, chaos: 8 }, mut: "都市が生きている" },
+              ng: { text: "都市が育ちすぎて道がふさがり始めた。剪定が追いつかず、街は大混乱になった。", d: { stab: -19, civ: 10 }, mut: "都市の剪定が追いつかない" } },
+            { label: "潮流に任せて広がる", sub: "畑より移動。流れに乗って世界へ。", rate: 70,
+              ok: { text: "海の人類は潮流に乗って世界中の海へ広がった。文明の形は違えど、繁栄はしている。", d: { stab: 4, life: 12, civ: 6 } },
+              ng: { text: "流れが強すぎて、村ごと予定外の海域に着いた。地図を作り直す羽目になった。", d: { stab: -16, civ: 4 }, mut: "村がよく流される" } }
+          ]
+        },
+        10: {
+          name: "海底の産業革命", year: "約250年前に相当", scene: 10, branch: "海の人類ルート",
+          desc: "蒸気は水中では使えない。海の人類が目を付けたのは、海底火山の熱と潮の力だ。通常とは違う近代化が始まる。",
+          failTitle: "人類は繁栄しませんでした",
+          choices: [
+            { label: "海底火山の熱で機械を動かす", sub: "地熱タービンで、海底工場を稼働させる。", rate: 80,
+              ok: { text: "地熱機械が動き出し、海底社会が大きく変わった。現代へのラストスパートだ。", d: { stab: 5, civ: 24 } },
+              ng: { text: "熱が強すぎて工場の水が全部お湯になった。温泉としては最高だが、工場としては困る事態だ。", d: { stab: -14, civ: 14 }, mut: "工場が温泉化した" } },
+            { label: "一気に近代化する", sub: "潮流発電も深海鉄道も、全部まとめて進める。", rate: 50,
+              ok: { text: "海底の近代化が一気に進んだ！ 文明は数百年分ジャンプして現代に近づいた。", d: { stab: -2, civ: 42, chaos: 14 } },
+              ng: { text: "急ぎすぎて社会がついてこられなかった。泡と渦の中、それでも文明は前に進んだ。", d: { stab: -22, civ: 18 }, mut: "近代化が急ぎすぎた" } },
+            { label: "ゆっくり機械化する", sub: "安全運転。海の時間はゆっくり流れる。", rate: 90,
+              ok: { text: "機械化が着実に進んだ。派手さはないが、誰も困らない近代化だ。", d: { stab: 6, civ: 14 } },
+              ng: { text: "ゆっくりしすぎて、職人たちが機械を警戒し始めた。導入は進んだが、少しだけ遅れた。", d: { stab: -10, civ: 8 } } }
+          ]
+        },
+        11: {
+          name: "海の現在", year: "2026年", scene: 11, branch: "海の人類ルート",
+          desc: "138億年の最終地点。この歴史の現在では、人類は海の中で暮らしている。最後の選択だ。",
+          failTitle: "人類は繁栄しませんでした",
+          choices: [
+            { label: "このまま完成させる", sub: "海で育った歴史を、そのまま現在にする。", rate: 85,
+              ok: { text: "現在に到達した。窓の外には魚の群れ、街灯は光るクラゲ。海で暮らす人類の現在が完成した。", d: { stab: 5, civ: 10 } },
+              ng: { text: "完成直前で時代が少し迷子になった。なんとか現在にたどり着いたが、郵便が全部濡れている現在になった。", d: { stab: -12, chaos: 8 }, mut: "現在が少しだけおかしい" } },
+            { label: "丁寧に仕上げる", sub: "細部まで整えて、きれいな海の現在にする。", rate: 90,
+              ok: { text: "歴史がきれいに仕上がった。教科書（防水）に載せたいくらいの現在だ。", d: { stab: 6, civ: 8 } },
+              ng: { text: "丁寧にしすぎて締め切りに遅れかけた。最後は勢いで仕上げた現在になった。", d: { stab: -10 } } },
+            { label: "最後にひと暴れする", sub: "完成直前に、大きなサプライズを仕込む。", rate: 40,
+              ok: { text: "最後の大暴れが大成功！ 誰も予想しなかった、とんでもない現在が完成した。", d: { stab: -2, chaos: 26 }, mut: "現在に大きなサプライズがある", flag: "bigSurprise" },
+              ng: { text: "暴れすぎて現在が少し壊れた。修理はしたが、痕跡は残ったまま現在に突入した。", d: { stab: -20, chaos: 14 }, mut: "現在の修理痕が残っている" } }
+          ]
+        }
+      };
+
+      var CAT_PATH = {
+        11: {
+          name: "猫の治世の現在", year: "2026年", scene: 8, branch: "猫の支配ルート",
+          desc: "138億年の最終地点。ただしこの歴史の現在では、頂点にいるのは人類ではなく猫だ。人類は仕えながら、最後の選択をする。",
+          failTitle: "人類は繁栄しませんでした",
+          choices: [
+            { label: "猫に仕えて完成させる", sub: "最高級の魚と、ふかふかの座布団を用意する。", rate: 85,
+              ok: { text: "現在に到達した。人類は猫に仕え、猫は人類を（まあまあ）大事にしている。不思議と平和な現在だ。", d: { stab: 5, civ: 10 } },
+              ng: { text: "完成直前、猫が気まぐれに完成を拒否した。魚を追加で出したら、なんとか現在にたどり着いた。", d: { stab: -12, chaos: 8 }, mut: "現在が少しだけおかしい" } },
+            { label: "猫と対等な関係を結ぶ", sub: "仕えるだけではない。交渉のテーブルに着く。", rate: 60,
+              ok: { text: "交渉の末、猫と人類は対等なパートナーになった。支配から共生へ、歴史が一歩進んだ現在だ。", d: { stab: 3, civ: 14, chaos: 10 }, mut: "猫と対等な条約が結ばれた" },
+              ng: { text: "交渉中、猫がテーブルの上で寝てしまった。話し合いは来年に持ち越しのまま現在に突入した。", d: { stab: -14, chaos: 10 }, mut: "猫との交渉が来年持ち越し" } },
+            { label: "最後にひと暴れする", sub: "猫の前で、完成直前の大暴れ。度胸が要る。", rate: 40,
+              ok: { text: "最後の大暴れが大成功！ 猫も思わず拍手（肉球）した、とんでもない現在が完成した。", d: { stab: -2, chaos: 26 }, mut: "現在に大きなサプライズがある", flag: "bigSurprise" },
+              ng: { text: "暴れすぎて現在が少し壊れた。猫は呆れて修理を手伝ってくれなかった。", d: { stab: -20, chaos: 14 }, mut: "現在の修理痕が残っている" } }
+          ]
+        }
+      };
+
+      var SUN2_PATH = {
+        4: {
+          name: "二つの太陽の下の地球誕生", year: "約45億年前", scene: 4, branch: "二つの太陽ルート",
+          desc: "太陽が2つあるため、惑星づくりの現場は昼が2倍、熱も2倍だ。影が2方向に伸びる空の下で、岩石を集める。巨大な惑星も接近中だ。",
+          failTitle: "地球は誕生しませんでした",
+          choices: [
+            { label: "日陰を選んで岩石を集める", sub: "暑さ対策をしながら、コツコツ積み上げる。", rate: 85,
+              ok: { text: "二つの太陽の下で地球ができた。影が2本ある、明るい惑星の物語が始まる。", d: { stab: 6 } },
+              ng: { text: "熱で岩石が何度も溶けて崩れた。なんとか惑星になったが、地表はデコボコだ。", d: { stab: -13 }, mut: "地球の地表がデコボコ" } },
+            { label: "接近中の惑星をぶつける", sub: "衝突の勢いで月を作る。大博打。", rate: 50,
+              ok: { text: "大衝突！ 破片が集まって月が生まれた。ただし、少し大きすぎる月だ。", d: { stab: 0, chaos: 16 }, mut: "月が大きすぎる", flag: "moon" },
+              ng: { text: "ぶつけ方が悪く、地球の材料が四散しかけた。必死に集め直して、なんとか惑星の形を保った。", d: { stab: -24 } } },
+            { label: "氷の惑星を取り込む", sub: "暑い惑星だからこそ、水の材料を先に仕入れる。", rate: 65,
+              ok: { text: "氷を取り込んで、水の豊かな惑星になった。二つの太陽でも、海ができる下準備は万全だ。", d: { stab: 3, life: 10 } },
+              ng: { text: "氷が速攻で蒸発しかけた。残った分をかき集め、なんとか水を確保した。", d: { stab: -17 }, mut: "地球が乾きやすい" } }
+          ]
+        },
+        5: {
+          name: "二つの太陽と海と生命", year: "約40億年前", scene: 5, branch: "二つの太陽ルート",
+          desc: "二つの太陽の光が海を照らしている。光合成には困らないが、暑すぎるのが玉にキズだ。生命のきっかけをどう作る？",
+          failTitle: "生命は生まれませんでした",
+          choices: [
+            { label: "日陰の浅瀬で混ぜる", sub: "直射日光を避け、じっくり反応させる。", rate: 85,
+              ok: { text: "海の中で最初の生命が生まれた。二つの太陽に見守られ、すべてはここから始まる。", d: { stab: 6, life: 22 } },
+              ng: { text: "反応がなかなか進まなかった。日陰探しに手間取り、予定より遅れて生命らしきものができた。", d: { stab: -12, life: 10 }, mut: "生命の誕生が遅れた" } },
+            { label: "隕石で材料を運び込む", sub: "宇宙からの宅配便。量は多いが荒っぽい。", rate: 55,
+              ok: { text: "隕石が生命の材料を大量に運んできた！ 生命が一気に増え始めた。", d: { stab: 0, life: 34, chaos: 10 } },
+              ng: { text: "隕石が大きすぎて海が蒸発しかけた。材料は届いたが、生命づくりは振り出しに近くなった。", d: { stab: -21, life: 6 } } },
+            { label: "深海の熱水に任せる", sub: "二つの太陽が届かない深海で、静かに育てる。", rate: 65,
+              ok: { text: "深海で生命が静かに育ち始めた。たくましい生命の系統ができた。", d: { stab: 3, life: 28 } },
+              ng: { text: "熱水が熱すぎて材料が焦げた。場所を変えてやり直し、生命はなんとか生まれた。", d: { stab: -17, life: 14 }, mut: "生命が熱に強い" } }
+          ]
+        }
+      };
+
+      var MOON_PATH = {
+        5: {
+          name: "大きな月の海と生命", year: "約40億年前", scene: 5, branch: "大きな月ルート",
+          desc: "月が大きすぎるため、海の満ち引きが桁違いに激しい。毎日大波が材料をかき混ぜる、生命づくりには忙しい環境だ。",
+          failTitle: "生命は生まれませんでした",
+          choices: [
+            { label: "大潮に任せて混ぜる", sub: "激しい満ち引きそのものを、反応の力にする。", rate: 85,
+              ok: { text: "大潮が材料を混ぜ続け、最初の生命が生まれた。波のリズムが、生命の鼓動になった。", d: { stab: 6, life: 24 } },
+              ng: { text: "波が激しすぎて材料が何度も流された。引き潮の隙に、ようやく生命らしきものができた。", d: { stab: -12, life: 10 }, mut: "生命の誕生が遅れた" } },
+            { label: "隕石で材料を運び込む", sub: "宇宙からの宅配便。大波との相性は未知数。", rate: 55,
+              ok: { text: "隕石が生命の材料を大量に運んできた！ 大潮と合わさり、生命が一気に増え始めた。", d: { stab: 0, life: 34, chaos: 10 } },
+              ng: { text: "隕石が大きすぎて大津波になった。材料は届いたが、生命づくりは振り出しに近くなった。", d: { stab: -21, life: 6 } } },
+            { label: "深海の熱水に任せる", sub: "大波の届かない深海で、静かに育てる。", rate: 65,
+              ok: { text: "深海で生命が静かに育ち始めた。たくましい生命の系統ができた。", d: { stab: 3, life: 28 } },
+              ng: { text: "熱水が熱すぎて材料が焦げた。場所を変えてやり直し、生命はなんとか生まれた。", d: { stab: -17, life: 14 }, mut: "生命が熱に強い" } }
+          ]
+        },
+        6: {
+          name: "大きな月と陸上進出", year: "約4億年前", scene: 6, branch: "大きな月ルート",
+          desc: "大きな月の引力で、干潟が毎日大きく現れる。海の生き物たちは、潮に乗って陸を覗き見している。上陸の大勝負だ。",
+          failTitle: "生命は海から出ませんでした",
+          choices: [
+            { label: "引き潮に乗って上陸させる", sub: "干潟のチャンスを逃さない。", rate: 75,
+              ok: { text: "生命が陸に上がった！ 大きな月の下で、森と草原の時代が始まる。", d: { stab: 5, life: 16 } },
+              ng: { text: "上陸したものの、満ち潮で半分くらい海に戻された。出たり入ったり、忙しい進化になった。", d: { stab: -12, life: 8 }, mut: "生き物が陸と海を行ったり来たり" } },
+            { label: "海で暮らし続けさせる", sub: "大潮の海は豊かだ。残るのも立派な選択。", rate: 60,
+              ok: { text: "生命は海に残る道を選んだ。やがて海の中で暮らす知的生命が育っていく。", d: { stab: 2, life: 18, chaos: 14 }, mut: "人類が海で暮らしている", flag: "sea" },
+              ng: { text: "海に残ろうとしたが、大潮で浅瀬が何度も干上がって大混乱。結局バラバラに進化することになった。", d: { stab: -18, life: 6 } } },
+            { label: "半分だけ上陸させる", sub: "両方に保険をかける堅実策。", rate: 85,
+              ok: { text: "陸と海の両方に生命が広がった。多様性は正義だ。", d: { stab: 5, life: 14 } },
+              ng: { text: "半分と言ったのに、ほとんどが潮に流されて海に戻った。陸組は少数精鋭でやっていくことになった。", d: { stab: -11, life: 8 } } }
+          ]
+        }
+      };
+
+      var CATFRIEND_PATH = {
+        9: {
+          name: "猫と暮らす村", year: "約1万年前", scene: 9, branch: "猫との共生ルート",
+          desc: "人類が猫と暮らし始めたため、農耕の始まりには猫が深く関わっている。畑の見張りは猫、村の中心にも猫がいる。",
+          failTitle: "人類は繁栄しませんでした",
+          choices: [
+            { label: "猫と一緒に種をまく", sub: "猫がネズミを追い、畑を守る。名コンビの農耕。", rate: 85,
+              ok: { text: "猫の見張りのおかげで収穫が安定し、村ができた。文明の土台に、猫の足跡が残った。", d: { stab: 6, civ: 22 } },
+              ng: { text: "まいた種の半分が鳥に食べられ、猫は昼寝をしていた。残りでなんとか収穫した。", d: { stab: -12, civ: 8 }, mut: "村が節約生活をしている" } },
+            { label: "猫と一緒に村を大きくする", sub: "人も猫も集まって、都市の原型を作る。", rate: 60,
+              ok: { text: "村が都市へと成長した！ 人の通り道と猫の通り道が整備され、文明が加速していく。", d: { stab: 2, civ: 32, chaos: 8 } },
+              ng: { text: "急に増えすぎて村が大混乱。畑も道も猫の昼寝場所も足りなくなった。", d: { stab: -19, civ: 10 }, mut: "村中が畑になった" } },
+            { label: "猫と狩りの暮らしを続ける", sub: "農耕より狩り。猫との息はぴったり。", rate: 70,
+              ok: { text: "猫との狩りの技術が極まり、人類は広い大地に広がった。文明の形は違えど、繁栄はしている。", d: { stab: 4, life: 12, civ: 6 } },
+              ng: { text: "獲物が減って村が痩せていった。あわてて農耕を始めたが、出遅れは大きい。", d: { stab: -16, civ: 4 }, mut: "文明の発達が出遅れた" } }
+          ]
+        }
+      };
+
+      /* 通常時代の番号から、フラグに応じた表示時代を解決する */
+      function resolveStage(idx) {
+        if (flags.alien && ALIEN_PATH[idx]) return ALIEN_PATH[idx];
+        if (flags.dino && DINO_PATH[idx]) return DINO_PATH[idx];
+        if (flags.sea && SEA_PATH[idx]) return SEA_PATH[idx];
+        if (flags.cat && CAT_PATH[idx]) return CAT_PATH[idx];
+        if (flags.sun2 && SUN2_PATH[idx]) return SUN2_PATH[idx];
+        if (flags.moon && MOON_PATH[idx]) return MOON_PATH[idx];
+        if (flags.catFriend && CATFRIEND_PATH[idx]) return CATFRIEND_PATH[idx];
+        return STAGES[idx];
+      }
+
+      /* ============ 結末50種 ============ */
+      var ENDINGS = [
+        /* ---- 通常結末 10種 ---- */
+        { id: "perfect", name: "完璧な現在", shogo: "誤差ゼロの神", hint: "一度も失敗せず現在へ" },
+        { id: "textbook", name: "教科書どおりの現在", shogo: "歴史の優等生", hint: "ほぼ失敗なく、堅実に現在へ" },
+        { id: "steadyNow", name: "安定した現在", shogo: "安定感の職人", hint: "安定度を高く保って現在へ" },
+        { id: "balancedNow", name: "バランスの取れた現在", shogo: "宇宙の調律師", hint: "各パラメータをほどよく保って現在へ" },
+        { id: "gutsNow", name: "根性でたどり着いた現在", shogo: "諦めなかった者", hint: "失敗を重ねても現在へ" },
+        { id: "luckyNow", name: "奇跡の現在", shogo: "強運の持ち主", hint: "失敗4回でも生き残って現在へ" },
+        { id: "quietNow", name: "静かな現在", shogo: "穏やかな歴史の守り人", hint: "混沌少なめで現在へ" },
+        { id: "natureNow", name: "自然豊かな現在", shogo: "緑の守護者", hint: "生命力高めで現在へ" },
+        { id: "minimalNow", name: "素朴な現在", shogo: "小さくまとめた職人", hint: "発展控えめで現在へ" },
+        { id: "normal", name: "なんとか現在", shogo: "なんとかした宇宙係", hint: "現在へ到達" },
+        /* ---- パラメータ偏り結末 15種 ---- */
+        { id: "chaosMax", name: "カオス全開の現在", shogo: "混沌の皇帝", hint: "混沌度を極限まで高めて現在へ" },
+        { id: "chaos", name: "めちゃくちゃだけど現在", shogo: "カオスを乗りこなした者", hint: "混沌だらけで現在へ" },
+        { id: "civMax", name: "文明マックスの現在", shogo: "文明を極めた者", hint: "文明度を極限まで高めて現在へ" },
+        { id: "civHigh", name: "超文明の現在", shogo: "未来を先取りした者", hint: "文明度高めで現在へ" },
+        { id: "lifeMax", name: "生命あふれる現在", shogo: "生命の母", hint: "生命力を極限まで高めて現在へ" },
+        { id: "lifeHigh", name: "生き物だらけの現在", shogo: "生き物の味方", hint: "生命力高め・文明控えめで現在へ" },
+        { id: "stabPerfect", name: "盤石すぎる現在", shogo: "鉄壁の守護者", hint: "安定度ほぼ満点で現在へ" },
+        { id: "stabEdge", name: "ギリギリで残った現在", shogo: "綱渡りの達人", hint: "安定度ギリギリで現在へ" },
+        { id: "chaosZero", name: "混沌ゼロの現在", shogo: "清潔な宇宙の番人", hint: "混沌度ゼロのまま現在へ" },
+        { id: "mutKing", name: "異変まみれの現在", shogo: "異変コレクター", hint: "異変を大量に抱えて現在へ" },
+        { id: "mutZero", name: "異変ゼロの現在", shogo: "完璧主義の番人", hint: "異変ゼロで現在へ" },
+        { id: "civLow", name: "文明控えめな現在", shogo: "ゆっくり生きる者", hint: "文明度が低いまま現在へ" },
+        { id: "lifeLow", name: "静まりかえった現在", shogo: "静寂の番人", hint: "生命力が低いまま現在へ" },
+        { id: "allHigh", name: "全部盛りの現在", shogo: "全方位の覇者", hint: "全パラメータ高めで現在へ" },
+        { id: "godFull", name: "神の力を温存した現在", shogo: "使わずに勝った者", hint: "神の力を一度も使わず現在へ" },
+        /* ---- レア結末 13種 ---- */
+        { id: "moonSun", name: "月と太陽が二重の現在", shogo: "二つの光を見上げる者", hint: "大きな月と2つの太陽の両方と現在へ" },
+        { id: "catAlien", name: "猫と宇宙人の現在", shogo: "銀河の仲介者", hint: "猫の支配と宇宙人の両方と現在へ" },
+        { id: "dinoAlien", name: "恐竜と宇宙人の現在", shogo: "星間外交官", hint: "恐竜文明と宇宙人の両方と現在へ" },
+        { id: "cat", name: "猫が支配する現在", shogo: "猫に仕えた人類の代表", hint: "猫の支配と現在へ" },
+        { id: "alien", name: "宇宙人と同盟した現在", shogo: "宇宙外交の立役者", hint: "宇宙人と同盟して現在へ" },
+        { id: "alienTech", name: "宇宙技術で激変した現在", shogo: "星の技術者", hint: "授かった技術を突き詰めて現在へ" },
+        { id: "dino", name: "恐竜と共存する現在", shogo: "恐竜に文明を授けた神", hint: "恐竜文明と現在へ" },
+        { id: "dinoSurvive", name: "恐竜が生き残った現在", shogo: "恐竜の守り人", hint: "恐竜生存と現在へ" },
+        { id: "sea", name: "海で暮らす人類の現在", shogo: "海底都市の創設者", hint: "海の人類と現在へ" },
+        { id: "sun2", name: "太陽が2つの現在", shogo: "二つの夕日を見る者", hint: "2つの太陽と現在へ" },
+        { id: "moon2", name: "月が大きすぎる現在", shogo: "大きな月を見上げる者", hint: "大きな月と現在へ" },
+        { id: "catFriend", name: "猫と共に暮らす現在", shogo: "猫の下僕（公認）", hint: "猫との共生を深めて現在へ" },
+        { id: "surprise", name: "誰も予想しなかった現在", shogo: "最後の大暴れ王", hint: "最後の大暴れを成功させて現在へ" },
+        /* ---- 時代ごとの失敗 12種 ---- */
+        { id: "failPresent", name: "現在目前で消滅", shogo: "あと一歩で散った者", hint: "最後の時代で終了" },
+        { id: "failIndustry", name: "産業革命で大混乱", shogo: "蒸気を暴走させた者", hint: "産業革命で終了" },
+        { id: "failCiv", name: "文明が育たなかった世界", shogo: "種まきをしくじった者", hint: "農耕と文明で終了" },
+        { id: "failHuman", name: "人類は繁栄しませんでした", shogo: "立ち上がらせなかった者", hint: "人類の誕生で終了" },
+        { id: "failDino", name: "隕石ドカンの世界", shogo: "生命を振り出しに戻した者", hint: "恐竜の時代で終了" },
+        { id: "failLand", name: "ずっと海の世界", shogo: "陸をあきらめた者", hint: "陸上進出で終了" },
+        { id: "failLife", name: "ただのきれいな海の世界", shogo: "生命を混ぜ損ねた者", hint: "海と生命で終了" },
+        { id: "failEarth", name: "地球は誕生しませんでした", shogo: "地球を消しかけた男", hint: "地球の誕生で終了" },
+        { id: "failSun", name: "太陽のない世界", shogo: "空き地を見守った者", hint: "太陽の誕生で終了" },
+        { id: "failGalaxy", name: "銀河がバラバラの世界", shogo: "集団行動を壊した者", hint: "銀河の形成で終了" },
+        { id: "failStar", name: "星が灯らない世界", shogo: "暗闇を量産した者", hint: "星の誕生で終了" },
+        { id: "failBang", name: "宇宙は誕生しませんでした", shogo: "始まる前に終わらせた者", hint: "ビッグバンで終了" }
+      ];
+      var FAIL_ENDING_BY_STAGE = ["failBang", "failStar", "failGalaxy", "failSun", "failEarth", "failLife", "failLand", "failDino", "failHuman", "failCiv", "failIndustry", "failPresent"];
+
+      /* ============ カオス条件（失敗で1つ追加される） ============ */
+      /* effect は画面にそのまま出す説明。flavor は以降の時代文に差し込まれる一文。
+         flag が立つと分岐ルートやイベント判定に影響する。 */
+      var CHAOS_DEFS = {
+        gravity:      { label: "重力が不安定", effect: "以降の成功率がさらに下がる（重力の乱れ）", flavor: "重力が不安定で、物がときどき宙に浮いている。", flag: null },
+        timeReverse:  { label: "時間がときどき逆流する", effect: "成功率は下がるが、神の力の成功率アップが +30% → +35% に強化される", flavor: "時間がときどき逆流し、さっきの出来事が巻き戻ることがある。", flag: null },
+        starBlink:    { label: "星明かりが点滅する", effect: "以降の成功率が少し下がる", flavor: "星明かりが点滅し、夜空が落ち着かない。", flag: null },
+        sunFlare:     { label: "太陽フレアが頻発する", effect: "以降の成功率が少し下がる", flavor: "太陽フレアが頻発し、空がしょっちゅうざわついている。", flag: null },
+        shadowDouble: { label: "影が二重に見える", effect: "以降の成功率が少し下がる", flavor: "二つの太陽のせいで、すべての影が二重に見える。", flag: null },
+        moonCracked:  { label: "月が割れている", effect: "海と陸の時代の成功率がさらに下がる", flavor: "割れた月が空に浮かび、潮の満ち引きを乱している。", flag: null },
+        earthTilt:    { label: "地軸が傾きすぎている", effect: "季節が極端になり、以降の成功率が少し下がる", flavor: "地軸が傾きすぎて、季節の差が極端になっている。", flag: null },
+        seaGlow:      { label: "海が光っている", effect: "生命力が +5 される代わりに、以降の成功率が少し下がる", flavor: "海がぼんやり光っていて、夜でも海の中が見える。", flag: null },
+        tideWild:     { label: "潮の満ち引きが激しすぎる", effect: "生命力が +5 される代わりに、海の時代の成功率が下がる", flavor: "潮の満ち引きが激しすぎて、海辺の様子が毎日変わる。", flag: null },
+        weatherChaotic:{ label: "天気が1時間ごとに変わる", effect: "陸と農耕の時代の成功率が下がる", flavor: "天気が1時間ごとに変わり、予定がまったく立たない。", flag: null },
+        dinoSmart:    { label: "恐竜が賢くなった", effect: "恐竜文明ルートへの分岐が開き、文明度が +5 される", flavor: "賢くなった恐竜たちが、こちらの様子をじっと観察している。", flag: "dinoAlive" },
+        dreamFuture:  { label: "みんなが未来の夢を見る", effect: "予知夢のおかげで、以降の成功率が少し上がる（カオスの蓄積と相殺）", flavor: "みんなが未来の夢を見るようになり、危ない未来をぼんやり予感できる。", flag: null },
+        languageChaos:{ label: "言葉が勝手に増えていく", effect: "文明度が +3 される代わりに、以降の成功率が少し下がる", flavor: "言葉が勝手に増えていき、辞書が毎日分厚くなっている。", flag: null },
+        catGod:       { label: "猫が神として崇められている", effect: "猫の支配ルートへの分岐が開く", flavor: "猫が神として崇められていて、大事な決定の前に猫の機嫌をうかがう習慣がある。", flag: "catFriend" },
+        seasonRandom: { label: "季節がランダムに来る", effect: "農耕と産業の時代の成功率が下がる", flavor: "季節がランダムに来るので、種まきも仕入れも賭けになっている。", flag: null },
+        alienWatched: { label: "宇宙人に目をつけられた", effect: "宇宙人イベントが必ず起きるようになり、文明度が +3 される", flavor: "宇宙人に目をつけられていて、空のどこかからずっと観察されている気がする。", flag: "alienWatched" },
+        machineAlive: { label: "機械がたまに勝手に動く", effect: "文明度が +5 される代わりに、産業の時代の成功率が下がる", flavor: "機械がたまに勝手に動き出し、職人たちが首をかしげている。", flag: null }
+      };
+      var CHAOS_POOL_BY_STAGE = [
+        ["gravity", "timeReverse", "starBlink"],
+        ["starBlink", "gravity", "sunFlare"],
+        ["gravity", "starBlink", "timeReverse"],
+        ["sunFlare", "shadowDouble", "gravity"],
+        ["moonCracked", "gravity", "earthTilt"],
+        ["seaGlow", "tideWild", "moonCracked"],
+        ["weatherChaotic", "gravity", "tideWild"],
+        ["dinoSmart", "weatherChaotic", "dreamFuture"],
+        ["dreamFuture", "languageChaos", "catGod"],
+        ["seasonRandom", "catGod", "weatherChaotic"],
+        ["machineAlive", "alienWatched", "seasonRandom"],
+        ["timeReverse", "alienWatched", "moonCracked"]
+      ];
+      function chaosEntries() { return mutations.filter(function (m) { return m.chaos; }); }
+      function hasChaosId(id) { return mutations.some(function (m) { return m.chaos && m.defId === id; }); }
+      function chaosCount() { return chaosEntries().length; }
+      /* カオス条件による成功率の補正（蓄積ペナルティ＋個別効果）。安全な選択が詰まない範囲に抑える */
+      function chaosRateMod() {
+        var mod = -Math.min(chaosCount() * 2, 12);
+        if (hasChaosId("gravity")) mod -= 3;
+        if (hasChaosId("dreamFuture")) mod += 4;
+        if (hasChaosId("seaGlow")) mod += 2;
+        if (hasChaosId("alienWatched")) mod += 3;
+        if (hasChaosId("dinoSmart")) mod += 2;
+        if (hasChaosId("moonCracked") && (baseIdx === 5 || baseIdx === 6)) mod -= 3;
+        if (hasChaosId("tideWild") && (baseIdx === 5 || baseIdx === 6)) mod -= 3;
+        if (hasChaosId("weatherChaotic") && (baseIdx === 6 || baseIdx === 9)) mod -= 3;
+        if (hasChaosId("seasonRandom") && (baseIdx === 9 || baseIdx === 10)) mod -= 3;
+        if (hasChaosId("machineAlive") && baseIdx === 10) mod -= 3;
+        return mod;
+      }
+      function boostAmount() { return hasChaosId("timeReverse") ? 35 : 30; }
+      function effectiveRate(ch) {
+        var rate = ch.rate + (boostOn ? boostAmount() : 0) + chaosRateMod();
+        return Math.max(5, Math.min(99, rate));
+      }
+      /* 失敗した時代・分岐に合ったカオス条件を1つ選ぶ（未所持を優先） */
+      function pickChaosDef() {
+        var prio = [];
+        if (flags.alien) prio.push("alienWatched");
+        if (flags.moon) prio.push("moonCracked");
+        if (flags.sea) prio.push("seaGlow");
+        if (flags.dino || flags.dinoAlive) prio.push("dinoSmart");
+        if (flags.cat || flags.catFriend) prio.push("catGod");
+        if (flags.sun2) prio.push("shadowDouble");
+        var pool = prio.concat(CHAOS_POOL_BY_STAGE[Math.min(baseIdx, 11)] || []);
+        for (var i = 0; i < pool.length; i++) {
+          if (!hasChaosId(pool[i]) && !mutations.some(function (m) { return m.label === CHAOS_DEFS[pool[i]].label; })) return CHAOS_DEFS[pool[i]] ? { id: pool[i], def: CHAOS_DEFS[pool[i]] } : null;
+        }
+        var all = Object.keys(CHAOS_DEFS);
+        for (var j = 0; j < all.length; j++) {
+          if (!hasChaosId(all[j])) return { id: all[j], def: CHAOS_DEFS[all[j]] };
+        }
+        return null;
+      }
+
+      /* ============ 状態 ============ */
+      var $ = function (id) { return document.getElementById(id); };
+      var introPanel = $("introPanel"), gamePanel = $("gamePanel"), resultPanel = $("resultPanel"), logPanel = $("logPanel");
+      var stageChip = $("stageChip"), powerChip = $("powerChip"), timelineEl = $("timeline");
+      var sceneBox = $("sceneBox"), eraName = $("eraName"), eraYear = $("eraYear"), eraDesc = $("eraDesc");
+      var choicesBox = $("choicesBox"), outcomeBox = $("outcomeBox");
+      var boostBtn = $("boostBtn"), powerNote = $("powerNote"), powerRow = $("powerRow");
+      var stabWarn = $("stabWarn"), mutBox = $("mutBox"), mutList = $("mutList");
+      var logList = $("logList"), logEmpty = $("logEmpty");
+
+      var P = null;           // パラメータ {stab, life, civ, chaos}
+      var power = 3;          // 神の力
+      var baseIdx = 0;        // 次に表示する通常時代の番号
+      var current = null;     // 現在表示中の時代（通常 or 割り込み）
+      var boostOn = false;
+      var flags = {}, mutations = [], log = [];
+      var okCount = 0, ngCount = 0, stageResults = [];
+      var alienChecked = false, catChecked = false;
+      var lastRoll = null;    // やり直し用スナップショット
+      var redoUsed = false;
+      var phase = "intro";
+      var unlocked = {};      // 結末図鑑（このページを開いている間の記録）
+      var lastResult = null;
+      var audioCtx = null;
+
+      function beep(freq, dur, type, vol) {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = type || "square"; o.frequency.value = freq;
+          g.gain.value = vol || 0.05;
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(); g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+          o.stop(audioCtx.currentTime + dur);
+        } catch (e) { /* sound is optional */ }
+      }
+      function shakePanel() {
+        gamePanel.classList.remove("shake");
+        void gamePanel.offsetWidth;
+        gamePanel.classList.add("shake");
+      }
+      function burst(color) {
+        for (var i = 0; i < 14; i++) {
+          var d = document.createElement("span");
+          d.className = "burst-dot";
+          d.style.background = color;
+          d.style.left = (30 + Math.random() * 40) + "%";
+          d.style.top = "30%";
+          gamePanel.appendChild(d);
+          var ang = Math.random() * Math.PI * 2, dist = 60 + Math.random() * 110;
+          if (d.animate) {
+            d.animate([
+              { transform: "translate(0,0) scale(1)", opacity: 1 },
+              { transform: "translate(" + Math.cos(ang) * dist + "px," + (Math.sin(ang) * dist - 30) + "px) scale(0.4)", opacity: 0 }
+            ], { duration: 650, easing: "ease-out" });
+          }
+          (function (el) { setTimeout(function () { el.remove(); }, 700); })(d);
+        }
+      }
+      function clamp(v) { return Math.max(0, Math.min(100, v)); }
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      /* ============ 表示更新 ============ */
+      function renderParams() {
+        $("valStab").textContent = P.stab;
+        $("valLife").textContent = P.life;
+        $("valCiv").textContent = P.civ;
+        $("valChaos").textContent = P.chaos;
+        $("fillStab").style.width = P.stab + "%";
+        $("fillLife").style.width = P.life + "%";
+        $("fillCiv").style.width = P.civ + "%";
+        $("fillChaos").style.width = P.chaos + "%";
+        $("fillStab").classList.toggle("low", P.stab <= 30);
+        stabWarn.classList.toggle("show", phase === "play" && P.stab <= 30 && P.stab > 0);
+        powerChip.textContent = "神の力 残り" + power;
+        powerNote.textContent = "神の力は あと" + power + "回 使えます（成功率アップ／失敗のやり直し 共通）";
+      }
+      function renderTimeline() {
+        var html = "";
+        for (var i = 0; i < STAGES.length; i++) {
+          var cls = "";
+          if (stageResults[i] === "good") cls = "done";
+          else if (stageResults[i] === "weird") cls = "weird";
+          else if (i === baseIdx && phase === "play") cls = "now";
+          html += "<i class=\"" + cls + "\"></i>";
+        }
+        timelineEl.innerHTML = html;
+      }
+      function renderMutations() {
+        var fx = $("chaosEffects");
+        if (!mutations.length) { mutBox.classList.remove("show"); mutList.innerHTML = ""; if (fx) fx.innerHTML = ""; return; }
+        mutBox.classList.add("show");
+        mutList.innerHTML = mutations.map(function (m) {
+          return "<span class=\"mut-chip" + (m.chaos ? " chaos" : (m.rare ? " rare" : "")) + "\">" + esc(m.label) + (m.chaos ? "（カオス条件）" : "") + "</span>";
+        }).join("");
+        if (fx) {
+          fx.innerHTML = chaosEntries().map(function (m) {
+            return "<li><strong>カオス条件：" + esc(m.label) + "</strong> ― " + esc(m.effect || "以降の成功率が少しずつ下がる") + "</li>";
+          }).join("");
+        }
+      }
+      function renderLog() {
+        if (!log.length) { logEmpty.style.display = ""; logList.innerHTML = ""; return; }
+        logEmpty.style.display = "none";
+        logList.innerHTML = log.map(function (e) {
+          return "<li><span class=\"badge " + e.kind + "\">" + e.badge + "</span>" +
+            "<span class=\"log-era\">" + esc(e.era) + "</span><span class=\"log-year\">" + esc(e.year) + "</span><br>" + esc(e.text) + "</li>";
+        }).join("");
+      }
+      function renderZukan(justId) {
+        var got = 0;
+        var html = ENDINGS.map(function (e, i) {
+          var has = !!unlocked[e.id];
+          if (has) got++;
+          var cls = has ? "zukan-item got" + (e.id === justId ? " just-got" : "") : "zukan-item locked";
+          var name = has ? esc(e.name) : "？？？";
+          var hint = has ? esc(e.shogo) : esc(e.hint);
+          return "<div class=\"" + cls + "\"><span class=\"z-num\">No." + (i + 1) + "</span>" +
+            "<span class=\"z-name\">" + name + "</span>" + hint + "</div>";
+        }).join("");
+        $("zukanGrid").innerHTML = html;
+        $("zukanCount").textContent = got + " / " + ENDINGS.length;
+      }
+      function showScene(key) {
+        var groups = sceneBox.querySelectorAll("[data-scene]");
+        for (var i = 0; i < groups.length; i++) {
+          groups[i].style.display = String(groups[i].getAttribute("data-scene")) === String(key) ? "" : "none";
+        }
+        sceneBox.classList.toggle("alien", String(key) === "alien");
+      }
+
+      /* ============ 進行 ============ */
+      function currentChoices(stage) {
+        var list = stage.choices.slice();
+        if (stage.specialChoice && P.chaos >= stage.specialChoice.needChaos) {
+          var sp = stage.specialChoice; sp.special = true; list.push(sp);
+        }
+        return list;
+      }
+      function showStage(stage) {
+        current = stage;
+        boostOn = false;
+        redoUsed = false;
+        lastRoll = null;
+        showScene(stage.scene);
+        eraName.textContent = stage.name;
+        eraYear.textContent = stage.year;
+        var descText = stage.branch ? ("【分岐中：" + stage.branch + "】これまでの選択で、この時代は通常とは違う内容になっています。 " + stage.desc) : stage.desc;
+        var ce = chaosEntries();
+        if (ce.length) {
+          var flavors = ce.map(function (m) { return m.flavor; }).filter(Boolean);
+          var mod = chaosRateMod();
+          descText += " 【カオス条件 " + ce.length + "件が影響中：" + ce.map(function (m) { return m.label; }).join("／") + "（成功率 合計 " + (mod > 0 ? "+" : "") + mod + "%）】" + (flavors.length ? " " + flavors.join(" ") : "");
+        }
+        eraDesc.textContent = descText;
+        stageChip.textContent = stage.interlude ? "緊急イベント" : ("第" + (baseIdx + 1) + "時代 / " + STAGES.length + (stage.branch ? " ・ 分岐中" : ""));
+        outcomeBox.className = "outcome";
+        outcomeBox.innerHTML = "";
+        powerRow.style.display = "";
+        renderChoices();
+        renderTimeline();
+        renderParams();
+      }
+      function renderChoices() {
+        var list = currentChoices(current);
+        var letters = ["A", "B", "C", "D"];
+        choicesBox.innerHTML = "";
+        var cmod = chaosRateMod();
+        list.forEach(function (ch, i) {
+          var rate = effectiveRate(ch);
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice" + (ch.special ? " special" : "");
+          var rateCls = rate >= 75 ? "safe" : (rate <= 50 ? "hot" : "");
+          var subText = ch.sub || "";
+          if (cmod !== 0) subText += (subText ? " " : "") + "（カオス条件の影響 " + (cmod > 0 ? "+" : "") + cmod + "%）";
+          if (boostOn) subText += (subText ? " " : "") + "（神の力 +" + boostAmount() + "% 適用中）";
+          btn.innerHTML =
+            "<span class=\"c-letter\">" + letters[i] + "</span>" +
+            "<span class=\"c-main\"><span class=\"c-label\">" + esc(ch.label) + "</span>" +
+            (subText ? "<span class=\"c-sub\">" + esc(subText) + "</span>" : "") + "</span>" +
+            "<span class=\"c-rate " + rateCls + "\"><span class=\"r-num\">" + rate + "%</span><span class=\"r-label\">成功率" + (cmod !== 0 || boostOn ? "（補正後）" : "") + "</span></span>";
+          btn.addEventListener("click", function () { choose(i); });
+          choicesBox.appendChild(btn);
+        });
+        boostBtn.textContent = boostOn ? ("神の力 発動中：成功率 +" + boostAmount() + "%（選ぶと1回消費）") : ("神の力を使う：この選択の成功率 +" + boostAmount() + "%");
+        boostBtn.classList.toggle("on", boostOn);
+        boostBtn.disabled = power <= 0 && !boostOn;
+      }
+      function snapshot() {
+        var f = {};
+        for (var k in flags) f[k] = flags[k];
+        return {
+          P: { stab: P.stab, life: P.life, civ: P.civ, chaos: P.chaos },
+          flags: f, mutLen: mutations.length, logLen: log.length,
+          okCount: okCount, ngCount: ngCount,
+          res: stageResults.slice()
+        };
+      }
+      function restore(s) {
+        P = { stab: s.P.stab, life: s.P.life, civ: s.P.civ, chaos: s.P.chaos };
+        flags = s.flags;
+        mutations.length = s.mutLen;
+        log.length = s.logLen;
+        okCount = s.okCount; ngCount = s.ngCount;
+        stageResults = s.res;
+      }
+      function deltaChips(d) {
+        var names = { stab: "安定度", life: "生命力", civ: "文明度", chaos: "混沌度" };
+        var html = "";
+        for (var k in d) {
+          if (!d[k]) continue;
+          var cls = k === "chaos" ? (d[k] > 0 ? "chaos-up" : "up") : (d[k] > 0 ? "up" : "down");
+          html += "<span class=\"delta-chip " + cls + "\">" + names[k] + " " + (d[k] > 0 ? "+" : "") + d[k] + "</span>";
+        }
+        return html;
+      }
+      function choose(i) {
+        if (phase !== "play") return;
+        var list = currentChoices(current);
+        var ch = list[i];
+        if (!ch) return;
+        var snap = snapshot();
+        var effRate = effectiveRate(ch);
+        if (boostOn) { power--; boostOn = false; }
+        lastRoll = { choiceIdx: i, effRate: effRate, snap: snap, choice: ch };
+        resolveChoice(ch, effRate);
+      }
+      function resolveChoice(ch, effRate) {
+        var success = Math.random() * 100 < effRate;
+        var oc = success ? ch.ok : ch.ng;
+        var d = oc.d || {};
+        P.stab = clamp(P.stab + (d.stab || 0));
+        P.life = clamp(P.life + (d.life || 0));
+        P.civ = clamp(P.civ + (d.civ || 0));
+        P.chaos = clamp(P.chaos + (d.chaos || 0));
+        if (oc.flag) flags[oc.flag] = true;
+        var addedChaos = null;
+        if (success) {
+          if (oc.mut) mutations.push({ label: oc.mut, rare: !!oc.rare });
+        } else {
+          /* 失敗したら必ずカオス条件を1つ追加する（既存の異変がある場合はそれをカオス条件として扱う） */
+          var picked = pickChaosDef();
+          var cLabel, cEffect, cFlavor, cDefId = null;
+          if (oc.mut) {
+            cLabel = oc.mut;
+            cEffect = picked ? picked.def.effect : "以降の成功率が少しずつ下がる";
+            cFlavor = picked ? picked.def.flavor : "";
+            cDefId = picked ? picked.id : null;
+          } else if (picked) {
+            cLabel = picked.def.label; cEffect = picked.def.effect; cFlavor = picked.def.flavor; cDefId = picked.id;
+          } else {
+            cLabel = "世界の様子が少しおかしい"; cEffect = "以降の成功率が少しずつ下がる"; cFlavor = "世界の様子が少しおかしくなっている。";
+          }
+          if (picked && picked.def.flag) flags[picked.def.flag] = true;
+          if (cDefId === "dinoSmart" && baseIdx >= 6) flags.dino = true;
+          if (cDefId === "catGod" && baseIdx >= 8) flags.cat = true;
+          /* 個別効果：パラメータへの即時反映 */
+          var bonusChaos = d.chaos ? 4 : 9;
+          P.chaos = clamp(P.chaos + bonusChaos);
+          d = Object.assign({}, d); d.chaos = (d.chaos || 0) + bonusChaos;
+          if (cDefId === "seaGlow" || cDefId === "tideWild") { P.life = clamp(P.life + 5); d.life = (d.life || 0) + 5; }
+          if (cDefId === "dinoSmart" || cDefId === "machineAlive") { P.civ = clamp(P.civ + 5); d.civ = (d.civ || 0) + 5; }
+          if (cDefId === "languageChaos" || cDefId === "alienWatched") { P.civ = clamp(P.civ + 3); d.civ = (d.civ || 0) + 3; }
+          addedChaos = { label: cLabel, effect: cEffect, flavor: cFlavor, defId: cDefId };
+          mutations.push({ label: cLabel, rare: !!oc.rare, chaos: true, effect: cEffect, flavor: cFlavor, defId: cDefId });
+        }
+        if (success) okCount++; else ngCount++;
+        if (!current.interlude) stageResults[baseIdx] = success ? "good" : "weird";
+        log.push({
+          kind: oc.rare ? "rare" : (success ? "good" : "bad"),
+          badge: oc.rare ? "レア" : (success ? "成功" : "失敗"),
+          era: current.name, year: current.year,
+          text: "「" + ch.label + "」→ " + oc.text
+        });
+        if (addedChaos) {
+          log.push({
+            kind: "rare", badge: "カオス",
+            era: current.name, year: current.year,
+            text: "カオス条件が追加された：「" + addedChaos.label + "」― " + addedChaos.effect
+          });
+        }
+        renderParams(); renderMutations(); renderLog(); renderTimeline();
+
+        var dead = P.stab <= 0;
+        var isLast = !current.interlude && baseIdx === STAGES.length - 1;
+        outcomeBox.className = "outcome show " + (oc.rare ? "rare" : (success ? "good" : "bad"));
+        var title = dead ? current.failTitle : (oc.rare ? "レア展開！" : (success ? "成功！" : "失敗……でも歴史は続く"));
+        var btns = "<div class=\"outcome-btns\">";
+        if (!dead && !success && power > 0 && !redoUsed) {
+          btns += "<button class=\"power-btn\" id=\"redoBtn\" type=\"button\">神の力で結果をやり直す（残り" + power + "回）</button>";
+        }
+        btns += "<button class=\"big-btn\" id=\"nextBtn\" type=\"button\">" +
+          (dead ? "結果を見る" : (isLast ? "結果を見る" : "次の時代へ")) + "</button></div>";
+        outcomeBox.innerHTML =
+          "<span class=\"oc-title\">" + esc(title) + "</span>" + esc(oc.text) +
+          "<div class=\"delta-list\">" + deltaChips(d) + "</div>" +
+          (addedChaos ? "<div class=\"chaos-added\"><strong>カオス条件が追加されました：「" + esc(addedChaos.label) + "」</strong><span class=\"ca-effect\">効果：" + esc(addedChaos.effect) + "。この条件は以降の出来事・成功率・分岐・結末に影響し続けます（現在 " + chaosCount() + "件）。神の力でやり直すと、この条件は取り消されます。</span></div>" : "") + btns;
+
+        var btns2 = choicesBox.querySelectorAll("button");
+        for (var j = 0; j < btns2.length; j++) btns2[j].disabled = true;
+        powerRow.style.display = "none";
+
+        if (dead) { beep(110, 0.4, "sawtooth", 0.06); shakePanel(); }
+        else if (oc.rare) { beep(1320, 0.25, "triangle", 0.06); burst("#b07fe8"); }
+        else if (success) { beep(880, 0.15, "triangle", 0.05); burst("#2ecc8f"); }
+        else { beep(220, 0.25, "square", 0.05); shakePanel(); }
+
+        var redoBtn = $("redoBtn");
+        if (redoBtn) redoBtn.addEventListener("click", redoChoice);
+        $("nextBtn").addEventListener("click", function () {
+          if (dead) finish(false);
+          else if (isLast) finish(true);
+          else advance();
+        });
+        outcomeBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      function redoChoice() {
+        if (!lastRoll || power <= 0 || redoUsed) return;
+        power--;
+        redoUsed = true;
+        restore(lastRoll.snap);
+        renderParams(); renderMutations(); renderLog(); renderTimeline();
+        beep(1040, 0.2, "triangle", 0.05);
+        resolveChoice(lastRoll.choice, lastRoll.effRate);
+      }
+      function advance() {
+        /* 割り込みイベントが終わったら、その時代へ戻る（フラグ次第で分岐版になる） */
+        if (current && current.interlude) {
+          showStage(resolveStage(baseIdx));
+          gamePanel.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        baseIdx++;
+        /* 割り込みイベント判定（各1回まで） */
+        if (baseIdx === 9 && !alienChecked) {
+          alienChecked = true;
+          if (flags.alienWatched || hasChaosId("alienWatched") || P.chaos >= 35 || Math.random() < 0.3) { showStage(ALIEN_EVENT); return; }
+        }
+        if (baseIdx === 8 && hasChaosId("alienWatched") && !alienChecked) {
+          alienChecked = true;
+          showStage(ALIEN_EVENT); return;
+        }
+        if (baseIdx === 11 && !catChecked) {
+          catChecked = true;
+          if (P.chaos >= 55 || hasChaosId("catGod")) { showStage(CAT_EVENT); return; }
+        }
+        if (baseIdx >= STAGES.length) { finish(true); return; }
+        showStage(resolveStage(baseIdx));
+        gamePanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      /* ============ 結末 ============ */
+      function pickSuccessEnding() {
+        /* カオス条件による結末への反映 */
+        if (hasChaosId("catGod") && flags.alien) return "catAlien";
+        if (hasChaosId("catGod") && chaosCount() >= 2) return "cat";
+        if (hasChaosId("dinoSmart") && flags.alien) return "dinoAlien";
+        if (hasChaosId("dinoSmart") && !flags.dino) return "dinoSurvive";
+        if (chaosCount() >= 6) return "chaosMax";
+        if (chaosCount() >= 4 && P.chaos >= 55) return "chaos";
+        /* レア結末（複合→単独の順に優先） */
+        if (flags.moon && flags.sun2) return "moonSun";
+        if (flags.cat && flags.alien) return "catAlien";
+        if (flags.dino && flags.alien) return "dinoAlien";
+        if (flags.cat) return "cat";
+        if (flags.alien && flags.alienTech && !flags.alienAlly) return "alienTech";
+        if (flags.alien && flags.alienAlly) return "alien";
+        if (flags.alien && flags.alienTech) return "alienTech";
+        if (flags.alien) return "alien";
+        if (flags.dino) return "dino";
+        if (flags.dinoAlive) return "dinoSurvive";
+        if (flags.sea) return "sea";
+        if (flags.sun2) return "sun2";
+        if (flags.moon) return "moon2";
+        if (flags.catFriend && P.chaos >= 35) return "catFriend";
+        if (flags.bigSurprise) return "surprise";
+        /* パラメータ偏り結末 */
+        if (P.chaos >= 85) return "chaosMax";
+        if (P.stab >= 70 && P.life >= 60 && P.civ >= 60 && P.chaos >= 40) return "allHigh";
+        if (P.civ >= 95) return "civMax";
+        if (P.stab >= 95) return "stabPerfect";
+        if (mutations.length >= 8) return "mutKing";
+        if (P.chaos >= 65) return "chaos";
+        if (P.civ >= 80) return "civHigh";
+        if (P.life >= 85) return "lifeMax";
+        if (P.life >= 70 && P.civ < 60) return "lifeHigh";
+        if (P.stab <= 20) return "stabEdge";
+        if (P.chaos === 0 && ngCount >= 1) return "chaosZero";
+        if (mutations.length === 0 && ngCount >= 1 && P.chaos > 0) return "mutZero";
+        if (P.civ <= 20) return "civLow";
+        if (P.life <= 25) return "lifeLow";
+        /* 通常結末 */
+        if (ngCount === 0 && P.chaos <= 25) return power === 3 ? "godFull" : "perfect";
+        if (ngCount === 0) return "perfect";
+        if (ngCount <= 1 && P.stab >= 65 && P.chaos <= 35) return "textbook";
+        if (P.stab >= 75) return "steadyNow";
+        if (P.life >= 40 && P.life <= 62 && P.civ >= 40 && P.civ <= 62 && P.stab >= 50 && P.stab <= 72 && P.chaos >= 20 && P.chaos <= 42) return "balancedNow";
+        if (ngCount >= 5) return "gutsNow";
+        if (ngCount === 4) return "luckyNow";
+        if (P.life >= 55) return "natureNow";
+        if (P.chaos <= 18) return "quietNow";
+        if (P.civ <= 35 && P.life <= 45) return "minimalNow";
+        return "normal";
+      }
+      function humanState(success) {
+        if (!success) {
+          if (baseIdx <= 4) return "人類はまだ存在しない";
+          if (baseIdx === 5 || baseIdx === 6) return "知的生命体は生まれなかった";
+          if (baseIdx === 7) return "人類の出番は来なかった";
+          return "繁栄しなかった";
+        }
+        if (hasChaosId("catGod")) return "猫を神として崇めながら繁栄している";
+        if (hasChaosId("alienWatched")) return "宇宙人に観察されながら繁栄している";
+        if (hasChaosId("seaGlow")) return "光る海のそばで暮らしている";
+        if (flags.cat && flags.alien) return "猫と宇宙人の両方に振り回されながら繁栄している";
+        if (flags.cat) return "猫に仕えながら繁栄している";
+        if (flags.sea) return "海の中で暮らしている";
+        if (flags.dino && flags.alien) return "恐竜と宇宙人の間で外交しながら暮らしている";
+        if (flags.dino) return "恐竜と共存している";
+        if (flags.alien && flags.alienTech) return "授かった宇宙技術を使いこなして暮らしている";
+        if (flags.alien) return "宇宙人と同盟し、文明を授かっている";
+        if (flags.sun2) return "二つの太陽の下で暮らしている";
+        if (flags.moon) return "大きな月の下で暮らしている";
+        if (P.civ >= 70) return "宇宙進出目前の文明を築いている";
+        if (P.civ >= 35) return "機械と共に暮らす文明を築いている";
+        return "ささやかに暮らしている";
+      }
+      function finish(success) {
+        phase = "result";
+        var endingId, failText = "";
+        if (success) {
+          endingId = pickSuccessEnding();
+        } else {
+          endingId = FAIL_ENDING_BY_STAGE[Math.min(baseIdx, STAGES.length - 1)];
+          failText = current.failTitle;
+        }
+        var ending = null;
+        for (var i = 0; i < ENDINGS.length; i++) if (ENDINGS[i].id === endingId) ending = ENDINGS[i];
+        var isNew = !unlocked[endingId];
+        unlocked[endingId] = true;
+
+        var rate = Math.min(99, Math.round(P.chaos * 0.6 + ngCount * 7 + mutations.length * 3));
+        if (success && ngCount === 0 && P.chaos <= 10) rate = 3;
+        var yearText = success ? "2026年（現在）" : STAGES[Math.min(baseIdx, STAGES.length - 1)].year + "で終了";
+        var weirdText = mutations.length ? mutations[mutations.length - 1].label : "特になし（まともな歴史でした）";
+        var chaosListText = chaosEntries().length ? chaosEntries().map(function (m) { return m.label; }).join("／") : "なし";
+        var sub;
+        if (success) {
+          sub = "12の時代すべてを乗り越え、現在に到達しました。" +
+            "成功 " + okCount + "回／失敗 " + ngCount + "回、異変は " + mutations.length + "件、カオス条件は " + chaosCount() + "件（" + chaosListText + "）。" +
+            "この宇宙は、あなたの選択でできた現在です。";
+        } else {
+          sub = "歴史は「" + current.name + "」（" + current.year + "）で終わりました。" +
+            "到達したのは " + (baseIdx + 1) + " / " + STAGES.length + " 時代。カオス条件は " + chaosCount() + "件（" + chaosListText + "）まで重なりました。" +
+            "安全な選択を積み重ねれば、現在まで到達できます。";
+        }
+        lastResult = { ending: ending, rate: rate, yearText: yearText, success: success, chaosListText: chaosListText, chaosCount: chaosCount() };
+
+        var splash = $("failSplash");
+        if (!success) {
+          $("failSplashText").textContent = failText;
+          splash.classList.add("show");
+        } else {
+          splash.classList.remove("show");
+        }
+        $("resultTitle").textContent = ending.name;
+        $("shogoText").textContent = ending.shogo;
+        $("rateNum").textContent = rate + "%";
+        $("resultSub").textContent = sub;
+        $("factYear").textContent = yearText;
+        $("factWeird").textContent = weirdText;
+        $("factChaos").textContent = chaosCount() ? (chaosCount() + "件：" + chaosListText) : "なし";
+        $("factHuman").textContent = humanState(success);
+        $("factScore").textContent = "成功 " + okCount + "回／失敗 " + ngCount + "回／異変 " + mutations.length + "件／カオス条件 " + chaosCount() + "件／神の力 残り" + power + "回";
+        $("resultCard").classList.toggle("is-new", isNew);
+
+        gamePanel.classList.add("hidden");
+        resultPanel.classList.remove("hidden");
+        logPanel.classList.remove("hidden");
+        $("logRetryBtn").classList.remove("hidden");
+        renderZukan(endingId);
+        if (success) { beep(990, 0.3, "triangle", 0.05); burst("#f5a623"); }
+        resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      /* ============ 開始・リスタート ============ */
+      function startGame() {
+        P = { stab: 70, life: 0, civ: 0, chaos: 0 };
+        power = 3;
+        baseIdx = 0;
+        flags = {}; mutations = []; log = [];
+        okCount = 0; ngCount = 0; stageResults = [];
+        alienChecked = false; catChecked = false;
+        lastRoll = null; redoUsed = false; boostOn = false;
+        phase = "play";
+        introPanel.classList.add("hidden");
+        resultPanel.classList.add("hidden");
+        $("failSplash").classList.remove("show");
+        gamePanel.classList.remove("hidden");
+        logPanel.classList.remove("hidden");
+        $("logRetryBtn").classList.add("hidden");
+        renderMutations(); renderLog();
+        showStage(resolveStage(0));
+        beep(660, 0.12, "triangle", 0.05);
+      }
+
+      boostBtn.addEventListener("click", function () {
+        if (phase !== "play") return;
+        if (!boostOn && power <= 0) return;
+        boostOn = !boostOn;
+        beep(boostOn ? 1180 : 520, 0.1, "triangle", 0.04);
+        renderChoices();
+        renderParams();
+      });
+      $("startBtn").addEventListener("click", startGame);
+      $("retryBtn").addEventListener("click", startGame);
+      $("logRetryBtn").addEventListener("click", startGame);
+      $("shareBtn").addEventListener("click", function () {
+        if (!lastResult) return;
+        var text = "選択肢で宇宙を作るゲーム『地球は誕生しませんでした』\n" +
+          "結末：" + lastResult.ending.name + "\n" +
+          "称号：" + lastResult.ending.shogo + "\n" +
+          "歴史改変率：" + lastResult.rate + "%\n" +
+          "カオス条件：" + (lastResult.chaosCount ? lastResult.chaosCount + "件（" + lastResult.chaosListText + "）" : "なし") + "\n" +
+          "到達した年：" + lastResult.yearText;
+        var url = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text);
+        window.open(url, "_blank", "noopener");
+      });
+
+      renderZukan(null);
+    </script>
+  </body>
+</html>

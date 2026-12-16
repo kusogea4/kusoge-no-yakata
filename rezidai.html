@@ -1,0 +1,1684 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>レジ袋が開かない</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overscroll-behavior: none; }
+  body {
+    font-family: "Zen Kaku Gothic New", sans-serif;
+    background:
+      repeating-linear-gradient(115deg, rgba(255,255,255,.025) 0 14px, transparent 14px 28px),
+      radial-gradient(120% 90% at 50% 0%, #14586b 0%, #0a2e3d 55%, #051a24 100%);
+    color: #12303c;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font-family: inherit; cursor: pointer; min-height: 48px; }
+
+  #loader {
+    position: fixed; inset: 0; display: grid; place-items: center; z-index: 50;
+    background: radial-gradient(120% 90% at 50% 0%, #14586b 0%, #0a2e3d 60%, #051a24 100%);
+    transition: opacity .35s ease;
+  }
+  #loader.done { opacity: 0; pointer-events: none; }
+  .spin {
+    width: 46px; height: 46px; border-radius: 50%;
+    border: 6px solid rgba(255,255,255,.18); border-top-color: #ffd23e;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #app { opacity: 0; transition: opacity .3s ease; height: 100%; }
+  #app.ready { opacity: 1; }
+
+  #stage {
+    position: relative;
+    width: min(100vw, 540px);
+    height: 100vh; height: 100dvh;
+    margin: 0 auto;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    box-shadow: 0 0 60px rgba(0,0,0,.55);
+    background: #f4ead8;
+  }
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* ---------- HUD ---------- */
+  #hud, #gaugeWrap { opacity: 0; transition: opacity .25s ease; }
+  #stage.playing #hud, #stage.playing #gaugeWrap { opacity: 1; }
+  #hud {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 6;
+    display: flex; gap: 8px; align-items: stretch;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 0;
+    pointer-events: none;
+  }
+  .chip {
+    background: rgba(8, 38, 50, .82);
+    border: 2px solid rgba(255,255,255,.22);
+    border-radius: 14px;
+    color: #fff;
+    padding: 5px 12px 7px;
+    text-align: center;
+    backdrop-filter: blur(3px);
+  }
+  .chip .lab { font-size: 10px; font-weight: 900; letter-spacing: .18em; color: #9fd8e8; }
+  .chip .val { font-family: "Dela Gothic One", sans-serif; font-size: 24px; line-height: 1.05; }
+  .chip .val small { font-size: 13px; margin-left: 1px; }
+  #chipTime { flex: 1.15; }
+  #chipCount, #chipScore { flex: 1; }
+  #chipTime.danger { background: rgba(150, 18, 18, .9); animation: timePulse .5s ease-in-out infinite alternate; }
+  #chipTime.danger .lab { color: #ffc9c9; }
+  @keyframes timePulse { from { transform: scale(1); } to { transform: scale(1.045); } }
+  .chip.bump { animation: bump .35s ease; }
+  @keyframes bump { 30% { transform: scale(1.14); } }
+
+  /* ---------- banner / announce ---------- */
+  #banner {
+    position: absolute; top: calc(84px + env(safe-area-inset-top, 0px)); left: 50%; z-index: 7;
+    transform: translate(-50%, -16px) scale(.8); opacity: 0;
+    font-family: "Dela Gothic One", sans-serif; font-size: 19px; white-space: nowrap;
+    padding: 8px 20px; border-radius: 999px; pointer-events: none;
+    transition: transform .22s cubic-bezier(.2,1.6,.4,1), opacity .18s ease;
+  }
+  #banner.show { transform: translate(-50%, 0) scale(1); opacity: 1; }
+  #banner.gold { background: linear-gradient(180deg,#ffe97a,#ffb300); color: #5c3a00; box-shadow: 0 4px 0 #a86e00, 0 10px 24px rgba(255,170,0,.5); }
+  #banner.rainbow {
+    color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.35);
+    background: linear-gradient(90deg,#ff3b6b,#ff9500,#ffd60a,#32d74b,#0a84ff,#bf5af2);
+    box-shadow: 0 4px 0 rgba(0,0,0,.25), 0 10px 28px rgba(180,90,255,.55);
+  }
+
+  #announce {
+    position: absolute; left: 0; right: 0; top: 24%; z-index: 8;
+    text-align: center; pointer-events: none;
+    font-family: "Dela Gothic One", sans-serif;
+    font-size: clamp(34px, 11vw, 58px); line-height: 1.1;
+    opacity: 0;
+  }
+  #announce.pop { animation: annPop .8s cubic-bezier(.16,1.4,.36,1) forwards; }
+  #announce.small { font-size: clamp(24px, 7.5vw, 38px); }
+  @keyframes annPop {
+    0% { opacity: 0; transform: scale(.4) rotate(-4deg); }
+    18% { opacity: 1; transform: scale(1.18) rotate(1.5deg); }
+    30% { transform: scale(1) rotate(0); }
+    78% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.04) translateY(-14px); }
+  }
+  .a-blue  { color: #35b6ff; text-shadow: 0 3px 0 #075a8a, 0 0 22px rgba(53,182,255,.65), 3px 0 0 #fff, -3px 0 0 #fff, 0 -3px 0 #fff; }
+  .a-green { color: #2ee66b; text-shadow: 0 3px 0 #0c7a34, 0 0 22px rgba(46,230,107,.65), 3px 0 0 #fff, -3px 0 0 #fff, 0 -3px 0 #fff; }
+  .a-red   { color: #ff3b30; text-shadow: 0 3px 0 #8a0f08, 0 0 26px rgba(255,59,48,.7), 3px 0 0 #fff, -3px 0 0 #fff, 0 -3px 0 #fff; }
+  .a-orange{ color: #ff9500; text-shadow: 0 3px 0 #8a4d00, 0 0 22px rgba(255,149,0,.65), 3px 0 0 #fff, -3px 0 0 #fff, 0 -3px 0 #fff; }
+  .a-gold  { color: #ffd60a; text-shadow: 0 3px 0 #9a6a00, 0 0 30px rgba(255,214,10,.85), 3px 0 0 #fff, -3px 0 0 #fff, 0 -3px 0 #fff; }
+  .a-white { color: #fff; text-shadow: 0 3px 0 rgba(8,38,50,.85), 0 0 24px rgba(255,255,255,.8); }
+  .a-rainbow {
+    background: linear-gradient(90deg,#ff3b6b,#ff9500,#ffd60a,#32d74b,#0a84ff,#bf5af2);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 18px rgba(255,255,255,.55));
+  }
+
+  /* ---------- gauge ---------- */
+  #gaugeWrap {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
+    padding: 10px 14px calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background: linear-gradient(180deg, rgba(8,38,50,0), rgba(8,38,50,.88) 34%);
+    pointer-events: none; color: #fff;
+  }
+  .gRow { display: flex; align-items: baseline; gap: 8px; }
+  .gLab { font-size: 12px; font-weight: 900; letter-spacing: .14em; color: #cfeef7; }
+  #gPct { font-family: "Dela Gothic One", sans-serif; font-size: 26px; line-height: 1; color: #35b6ff; text-shadow: 0 2px 0 rgba(0,0,0,.4); transition: color .15s; }
+  #gStage { font-family: "Dela Gothic One", sans-serif; font-size: 15px; }
+  .bar {
+    height: 18px; border-radius: 999px; margin-top: 5px;
+    background: rgba(255,255,255,.16);
+    border: 2px solid rgba(255,255,255,.35);
+    overflow: hidden; position: relative;
+  }
+  .bar > i {
+    display: block; height: 100%; width: 100%;
+    transform-origin: left center; transform: scaleX(0);
+    border-radius: 999px;
+    background: repeating-linear-gradient(115deg, rgba(255,255,255,.28) 0 10px, transparent 10px 20px), #35b6ff;
+  }
+  .bar.hot > i { animation: barShine .3s linear infinite; }
+  @keyframes barShine { to { background-position: 28px 0, 0 0; } }
+  .heatRow { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .heatLab { display: flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 900; letter-spacing: .14em; color: #ffd9b0; }
+  .heatLab svg { width: 14px; height: 14px; }
+  .heatBar { flex: 1; height: 10px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.3); overflow: hidden; }
+  .heatBar > i { display: block; height: 100%; width: 100%; transform-origin: left center; transform: scaleX(0); background: #ffb340; border-radius: 999px; }
+  #heatWarn { font-family: "Dela Gothic One", sans-serif; font-size: 13px; color: #ff5a4e; opacity: 0; transition: opacity .12s; }
+  #heatWarn.on { opacity: 1; animation: timePulse .28s ease-in-out infinite alternate; }
+
+  #flash, #dark { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 9; }
+  #flash { background: radial-gradient(circle at 50% 42%, #fff 0%, rgba(255,244,190,.9) 42%, rgba(255,220,90,0) 78%); }
+  #dark { background: #000; z-index: 10; }
+
+  /* ---------- title / result ---------- */
+  .screen {
+    position: absolute; inset: 0; z-index: 12;
+    display: flex; flex-direction: column; align-items: center;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 18px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  .screen[hidden] { display: none; }
+  #titleScreen { background: linear-gradient(180deg, rgba(6,40,54,.55) 0%, rgba(6,40,54,0) 34%, rgba(6,40,54,0) 52%, rgba(6,40,54,.72) 100%); }
+  .titleSub {
+    font-family: "Dela Gothic One", sans-serif; font-size: 14px; color: #fff;
+    background: #e8321e; padding: 5px 16px; border-radius: 999px;
+    box-shadow: 0 3px 0 #8f1a0d; transform: rotate(-2deg); letter-spacing: .06em;
+  }
+  h1.gameTitle {
+    font-family: "Dela Gothic One", sans-serif;
+    font-size: clamp(44px, 13.5vw, 72px); line-height: 1.12; text-align: center;
+    color: #fff; margin-top: 10px; transform: rotate(-2deg);
+    text-shadow: 0 4px 0 #0b6e63, 0 8px 0 rgba(4,40,48,.55), 0 0 34px rgba(80,230,200,.45),
+      3px 0 0 #0b4a44, -3px 0 0 #0b4a44, 0 -3px 0 #0b4a44;
+  }
+  h1.gameTitle .accent { color: #ffd23e; }
+  .titleSpacer { flex: 1; }
+  .howCard {
+    width: 100%; max-width: 430px;
+    background: rgba(255,253,246,.96); border-radius: 18px;
+    border: 3px solid #0b6e63;
+    box-shadow: 0 6px 0 rgba(4,40,48,.45), 0 18px 34px rgba(0,0,0,.35);
+    padding: 13px 16px 11px;
+  }
+  .howRow { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; font-weight: 900; font-size: 15px; line-height: 1.45; }
+  .howRow .num {
+    flex: none; width: 24px; height: 24px; border-radius: 50%; margin-top: 1px;
+    background: #0b6e63; color: #fff; display: grid; place-items: center;
+    font-family: "Dela Gothic One", sans-serif; font-size: 13px;
+  }
+  .howRow b.red { color: #d92c1a; }
+  .howRow b.teal { color: #0b6e63; }
+  .legend { display: flex; gap: 8px; margin-top: 9px; }
+  .legend span {
+    flex: 1; text-align: center; font-size: 12.5px; font-weight: 900;
+    padding: 6px 4px; border-radius: 10px; background: #eef6f3; border: 2px solid #cfe3dc;
+  }
+  .legend .lg-gold { background: linear-gradient(180deg,#fff3b0,#ffd94d); border-color: #e0a800; color: #5c3a00; }
+  .legend .lg-rainbow { color: #fff; border-color: rgba(0,0,0,.2); text-shadow: 0 1px 2px rgba(0,0,0,.5);
+    background: linear-gradient(90deg,#ff3b6b,#ff9500,#e6c200,#22b84b,#0a84ff,#bf5af2); }
+  .bigBtn {
+    margin-top: 14px; width: 100%; max-width: 430px;
+    font-family: "Dela Gothic One", sans-serif; font-size: 26px; letter-spacing: .04em;
+    color: #fff; background: linear-gradient(180deg, #ff7a1a, #f04e00);
+    border: 3px solid #fff; border-radius: 999px; padding: 14px 20px;
+    box-shadow: 0 6px 0 #9c3200, 0 16px 30px rgba(240,78,0,.45);
+    text-shadow: 0 2px 0 rgba(120,40,0,.6);
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+  .bigBtn:active { transform: translateY(5px); box-shadow: 0 1px 0 #9c3200, 0 8px 18px rgba(240,78,0,.4); }
+  .subBtn {
+    margin-top: 12px; background: none; border: none; color: #dff3f8;
+    font-weight: 900; font-size: 15px; padding: 10px 22px; text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  #resultScreen { background: rgba(4,26,36,.62); justify-content: center; backdrop-filter: blur(2px); }
+  .resultCard {
+    width: 100%; max-width: 430px; text-align: center;
+    background: linear-gradient(180deg, #fffdf4, #fff3d6);
+    border: 3px solid #0b6e63; border-radius: 24px;
+    box-shadow: 0 8px 0 rgba(4,40,48,.5), 0 24px 44px rgba(0,0,0,.45);
+    padding: 22px 20px 20px;
+    animation: cardIn .45s cubic-bezier(.2,1.5,.4,1);
+  }
+  @keyframes cardIn { from { transform: translateY(46px) scale(.92); opacity: 0; } }
+  .resultHead { font-weight: 900; letter-spacing: .3em; font-size: 13px; color: #0b6e63; }
+  #resCount { font-family: "Dela Gothic One", sans-serif; font-size: 64px; line-height: 1.05; color: #12303c; margin-top: 4px; }
+  #resCount small { font-size: 26px; }
+  #resTitle {
+    font-family: "Dela Gothic One", sans-serif; font-size: clamp(28px, 8.4vw, 40px); line-height: 1.2;
+    color: #f04e00; margin-top: 2px;
+    text-shadow: 0 2px 0 #ffd9b0;
+  }
+  #resSub { font-weight: 900; font-size: 14.5px; color: #5a6d72; margin-top: 6px; line-height: 1.5; }
+  .statGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  .stat { background: #eef6f3; border: 2px solid #cfe3dc; border-radius: 14px; padding: 8px 6px; }
+  .stat .sl { font-size: 11px; font-weight: 900; letter-spacing: .14em; color: #6b8580; }
+  .stat .sv { font-family: "Dela Gothic One", sans-serif; font-size: 22px; color: #12303c; }
+  #resBest { margin-top: 12px; font-weight: 900; font-size: 13.5px; color: #8a6a00; min-height: 20px; }
+
+  @media (max-height: 660px) {
+    h1.gameTitle { font-size: clamp(36px, 11vw, 52px); }
+    .howRow { font-size: 13.5px; padding: 2.5px 0; }
+    .bigBtn { font-size: 22px; padding: 11px 18px; margin-top: 10px; }
+    #resCount { font-size: 50px; }
+    .resultCard { padding: 16px 18px 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spin { animation-duration: 2s; }
+    #chipTime.danger, #heatWarn.on { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div id="loader" aria-hidden="true"><div class="spin"></div></div>
+
+<div id="app">
+  <div id="stage">
+    <canvas id="cv" aria-label="レジ袋をこすって開けるゲーム画面"></canvas>
+
+    <header id="hud" aria-hidden="true">
+      <div class="chip" id="chipTime"><div class="lab">のこり</div><div class="val"><span id="hudTime">45</span><small>秒</small></div></div>
+      <div class="chip" id="chipCount"><div class="lab">開けた</div><div class="val"><span id="hudCount">0</span><small>枚</small></div></div>
+      <div class="chip" id="chipScore"><div class="lab">スコア</div><div class="val" id="hudScore">0</div></div>
+    </header>
+
+    <div id="banner"></div>
+    <div id="announce"></div>
+
+    <div id="gaugeWrap" aria-hidden="true">
+      <div class="gRow">
+        <span class="gLab">開き具合</span>
+        <span id="gPct">0%</span>
+        <span id="gStage"></span>
+      </div>
+      <div class="bar" id="gBar"><i id="gFill"></i></div>
+      <div class="heatRow">
+        <span class="heatLab">
+          <svg viewBox="0 0 24 24" fill="#ff7a1a" aria-hidden="true"><path d="M12 2c1 4-3.5 5.6-3.5 9a3.5 3.5 0 0 0 7 0c0-1.2-.5-2.2-1.2-3.2C16.6 9.6 18 11.6 18 14a6 6 0 1 1-12 0c0-5 5-7.4 6-12z"/></svg>
+          熱
+        </span>
+        <div class="heatBar"><i id="heatFill"></i></div>
+        <span id="heatWarn">破れる！！</span>
+      </div>
+    </div>
+
+    <div id="flash"></div>
+    <div id="dark"></div>
+
+    <section class="screen" id="titleScreen">
+      <div class="titleSub">45秒・コンビニ店員の死闘</div>
+      <h1 class="gameTitle">レジ袋が<br /><span class="accent">開かない</span></h1>
+      <div class="titleSpacer"></div>
+      <div class="howCard">
+        <div class="howRow"><span class="num">1</span><span>袋の口を指で<b class="teal">左右にこすれ</b>。往復が一番効く。連打は無効。</span></div>
+        <div class="howRow"><span class="num">2</span><span>開き具合は少しずつ戻る。<b class="teal">止まるな</b>、こすり続けろ。</span></div>
+        <div class="howRow"><span class="num">3</span><span>速すぎると熱を持って<b class="red">破れる（−3秒）</b>。赤くなったら緩めろ。</span></div>
+        <div class="legend">
+          <span class="lg-gold">金の袋 5枚ごと・2倍</span>
+          <span class="lg-rainbow">虹の袋 まれに3倍＋5秒</span>
+        </div>
+      </div>
+      <button class="bigBtn" id="startBtn" type="button">勤務開始！</button>
+    </section>
+
+    <section class="screen" id="resultScreen" hidden>
+      <div class="resultCard">
+        <div class="resultHead">勤務終了</div>
+        <div id="resCount">0<small> 枚</small></div>
+        <div id="resTitle">素手で渡す店員</div>
+        <div id="resSub"></div>
+        <div class="statGrid">
+          <div class="stat"><div class="sl">スコア</div><div class="sv" id="resScore">0</div></div>
+          <div class="stat"><div class="sl">こすり往復</div><div class="sv" id="resRub">0回</div></div>
+          <div class="stat"><div class="sl">破れた袋</div><div class="sv" id="resTorn">0枚</div></div>
+          <div class="stat"><div class="sl">金／虹の袋</div><div class="sv" id="resSpecial">0／0</div></div>
+        </div>
+        <div id="resBest"></div>
+        <button class="bigBtn" id="retryBtn" type="button">もう一勤務！</button>
+        <br />
+        <button class="subBtn" id="toTitleBtn" type="button" style="color:#0b6e63">タイトルへ戻る</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var stage = document.getElementById("stage");
+  var cv = document.getElementById("cv");
+  var ctx = cv.getContext("2d");
+  var el = {};
+  ["hudTime","hudCount","hudScore","chipTime","chipCount","chipScore","banner","announce",
+   "gPct","gStage","gBar","gFill","heatFill","heatWarn","flash","dark",
+   "titleScreen","resultScreen","resCount","resTitle","resSub","resScore","resRub",
+   "resTorn","resSpecial","resBest","app","loader"].forEach(function (id) {
+    el[id] = document.getElementById(id);
+  });
+
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function mulberry(seed) {
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  /* ================= audio (all synth) ================= */
+  var AU = {
+    ctx: null, master: null, rustleGain: null, rustleFilter: null, noiseBuf: null,
+    init: function () {
+      if (this.ctx) { if (this.ctx.state === "suspended") this.ctx.resume(); return; }
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var c = this.ctx = new AC();
+      var comp = c.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.ratio.value = 6;
+      comp.connect(c.destination);
+      this.master = c.createGain(); this.master.gain.value = 0.9;
+      this.master.connect(comp);
+      // echo send for fanfare sparkle
+      this.echo = c.createDelay(0.6); this.echo.delayTime.value = 0.16;
+      var fb = c.createGain(); fb.gain.value = 0.32;
+      var wet = c.createGain(); wet.gain.value = 0.35;
+      this.echo.connect(fb); fb.connect(this.echo);
+      this.echo.connect(wet); wet.connect(this.master);
+      // noise buffer
+      var len = c.sampleRate * 1.2;
+      this.noiseBuf = c.createBuffer(1, len, c.sampleRate);
+      var d = this.noiseBuf.getChannelData(0), last = 0;
+      for (var i = 0; i < len; i++) {
+        var w = Math.random() * 2 - 1;
+        last = last * 0.55 + w * 0.45;           // slightly pinkish
+        d[i] = last * 1.6;
+      }
+      // continuous rustle loop
+      var src = c.createBufferSource();
+      src.buffer = this.noiseBuf; src.loop = true;
+      this.rustleFilter = c.createBiquadFilter();
+      this.rustleFilter.type = "bandpass"; this.rustleFilter.frequency.value = 1900; this.rustleFilter.Q.value = 0.65;
+      this.rustleGain = c.createGain(); this.rustleGain.gain.value = 0;
+      src.connect(this.rustleFilter); this.rustleFilter.connect(this.rustleGain);
+      this.rustleGain.connect(this.master);
+      src.start();
+    },
+    setRustle: function (level, freq) {
+      if (!this.ctx) return;
+      var t = this.ctx.currentTime;
+      this.rustleGain.gain.setTargetAtTime(clamp(level, 0, 0.5), t, 0.045);
+      if (freq) this.rustleFilter.frequency.setTargetAtTime(freq, t, 0.06);
+    },
+    tone: function (freq, dur, type, vol, slideTo, delay, echo) {
+      if (!this.ctx) return;
+      var c = this.ctx, t0 = c.currentTime + (delay || 0);
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(freq, t0);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t0 + dur);
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(vol || 0.2, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(this.master);
+      if (echo) g.connect(this.echo);
+      o.start(t0); o.stop(t0 + dur + 0.05);
+    },
+    noiseBurst: function (dur, fType, f0, f1, vol, delay) {
+      if (!this.ctx) return;
+      var c = this.ctx, t0 = c.currentTime + (delay || 0);
+      var s = c.createBufferSource(); s.buffer = this.noiseBuf;
+      s.playbackRate.value = 0.9 + Math.random() * 0.3;
+      var f = c.createBiquadFilter(); f.type = fType; f.Q.value = 0.9;
+      f.frequency.setValueAtTime(f0, t0);
+      if (f1) f.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t0 + dur);
+      var g = c.createGain();
+      g.gain.setValueAtTime(vol, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      s.connect(f); f.connect(g); g.connect(this.master);
+      s.start(t0, Math.random() * 0.6); s.stop(t0 + dur + 0.05);
+    },
+    crackle: function (intensity) {
+      this.noiseBurst(0.05 + Math.random() * 0.05, "highpass", 2600 + Math.random() * 2200, null, 0.05 + intensity * 0.1);
+    },
+    click: function () { this.tone(720, 0.09, "triangle", 0.18, 980); },
+    stageUp: function (step) { // 0:80% 1:90% 2:95%
+      var base = [660, 880, 1174][step];
+      this.tone(base, 0.16, "triangle", 0.22, null, 0, true);
+      this.tone(base * 1.5, 0.22, "triangle", 0.2, null, 0.07, true);
+      if (step === 2) this.tone(base * 2, 0.3, "sine", 0.22, null, 0.14, true);
+    },
+    warn: function (hard) {
+      this.tone(hard ? 1240 : 980, 0.09, "square", hard ? 0.1 : 0.06);
+      if (hard) this.tone(1240, 0.09, "square", 0.1, null, 0.13);
+    },
+    tear: function () {
+      this.noiseBurst(0.42, "bandpass", 3400, 320, 0.55);
+      this.noiseBurst(0.3, "highpass", 1800, 500, 0.3, 0.03);
+      this.tone(300, 0.4, "sawtooth", 0.12, 70);
+    },
+    pop: function () {
+      this.tone(280, 0.16, "sine", 0.5, 1150);
+      this.noiseBurst(0.12, "bandpass", 1500, 3800, 0.35);
+    },
+    fanfare: function (tier) { // 0 normal 1 gold 2 rainbow
+      var notes = tier === 0 ? [523, 659, 784, 1046]
+                : tier === 1 ? [523, 659, 784, 1046, 1318, 1568]
+                : [523, 659, 784, 1046, 1318, 1568, 2093, 2637];
+      var self = this;
+      notes.forEach(function (f, i) {
+        self.tone(f, 0.34, "triangle", 0.24, null, i * 0.075, true);
+        self.tone(f * 2, 0.2, "sine", 0.08, null, i * 0.075, true);
+      });
+      var end = notes.length * 0.075;
+      this.tone(notes[notes.length - 1], 0.55, "triangle", 0.26, null, end, true);
+      this.tone(notes[0] / 2, 0.6, "sine", 0.3, null, end);
+      this.noiseBurst(0.5, "highpass", 5200, 9000, 0.1, end); // sparkle hiss
+      if (tier === 2) {
+        for (var i = 0; i < 7; i++) {
+          this.tone(1568 * Math.pow(1.122, i), 0.3, "sine", 0.12, null, end + 0.1 + i * 0.06, true);
+        }
+      }
+    },
+    countBeep: function (last) { this.tone(last ? 1320 : 880, last ? 0.3 : 0.12, "square", 0.09); },
+    buzzer: function () {
+      this.tone(196, 0.55, "square", 0.16);
+      this.tone(185, 0.55, "square", 0.12, null, 0.02);
+      this.tone(196, 0.8, "square", 0.16, null, 0.68);
+    },
+    spawn: function (tier) {
+      if (tier === 1) { this.tone(1046, 0.18, "triangle", 0.2, null, 0, true); this.tone(1568, 0.26, "triangle", 0.2, null, 0.09, true); }
+      if (tier === 2) {
+        var self = this;
+        [784, 988, 1175, 1568, 2093].forEach(function (f, i) { self.tone(f, 0.3, "sine", 0.18, null, i * 0.07, true); });
+      }
+    }
+  };
+  function buzz(pattern) {
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+  }
+
+  /* ================= game state ================= */
+  var G = {
+    phase: "title",            // title | playing | opening | ended
+    timeLeft: 45, lastWholeSec: 45,
+    count: 0, score: 0, torn: 0, goldOpened: 0, rainbowOpened: 0, reversals: 0,
+    bagIndex: 1, bagType: "normal", required: 820, progress: 0, heat: 0,
+    bagTime: 0, stun: 0, pendingEnd: false,
+    crossed: { s80: false, s90: false, s95: false },
+    heatWarned: 0,             // 0 none 1 warm 2 danger
+    seqT: 0, seqFlashed: false, openAmt: 0, bagEnter: 1,
+    lean: 0, shake: 0, rustleLevel: 0, idleTime: 0,
+    seed: 1, wrinkles: [], itemKind: 0,
+    best: 0, bestCount: 0, speechStage: 0, customerMood: 0
+  };
+  var particles = [], floaters = [];
+  var pointer = { id: null, x: 0, y: 0, lastDir: 0, runDist: 0, quality: 0.85, speed: 0, crackleAcc: 0, down: false };
+
+  var TITLES = [
+    [0,  "素手で渡す店員", "袋は諦めた。お客さんも諦めた。"],
+    [1,  "新人バイト", "初日はみんなこんなもん。たぶん。"],
+    [3,  "レジ前で汗だく", "後ろの行列の圧がすごかった。"],
+    [6,  "こすりの見習い", "指先に静電気の気配がしてきた。"],
+    [9,  "静電気マスター", "袋の口が、あなたを見て開く。"],
+    [12, "袋開けのプロ", "店長が時給アップを検討中。"],
+    [15, "レジ袋の覇者", "どの袋も一瞬で口を開ける。"],
+    [17, "レジ袋の神", "伝説の店員。袋が自ら開く。"]
+  ];
+  function titleFor(n) {
+    var t = TITLES[0];
+    for (var i = 0; i < TITLES.length; i++) if (n >= TITLES[i][0]) t = TITLES[i];
+    return t;
+  }
+  var ITEMS = ["onigiri", "pudding", "drink", "bread", "bento"];
+
+  function makeWrinkles(seed) {
+    var rnd = mulberry(seed * 7919 + 13), arr = [];
+    for (var i = 0; i < 26; i++) {
+      arr.push({
+        x: rnd() * 2 - 1, y: rnd(), len: 0.25 + rnd() * 0.6,
+        bend: (rnd() - 0.5) * 0.5, a: 0.1 + rnd() * 0.3, w: 0.8 + rnd() * 1.8,
+        light: rnd() > 0.45
+      });
+    }
+    return arr;
+  }
+
+  function spawnBag(first) {
+    G.progress = 0; G.heat = 0; G.bagTime = 0; G.stun = 0;
+    G.crossed = { s80: false, s90: false, s95: false };
+    G.heatWarned = 0; G.openAmt = 0; G.bagEnter = 0; G.speechStage = 0;
+    G.seed = (Math.random() * 1e9) | 0;
+    G.wrinkles = makeWrinkles(G.seed);
+    G.itemKind = (Math.random() * ITEMS.length) | 0;
+    if (first) { G.bagType = "normal"; }
+    else if (G.bagIndex % 5 === 0) { G.bagType = "gold"; }
+    else if (Math.random() < 0.03) { G.bagType = "rainbow"; }
+    else { G.bagType = "normal"; }
+    var base = Math.min(950 + (G.bagIndex - 1) * 115, 2150);
+    if (G.bagType === "gold") base *= 1.08;
+    if (G.bagType === "rainbow") base *= 1.12;
+    G.required = base;
+    if (!first && G.bagType === "gold") { showBanner("金の袋！ 得点2倍", "gold"); AU.spawn(1); }
+    if (!first && G.bagType === "rainbow") { showBanner("虹の袋！！ 得点3倍＋5秒", "rainbow"); AU.spawn(2); buzz([40, 60, 40]); }
+    updateGauge();
+  }
+
+  function startGame() {
+    AU.init(); AU.click();
+    G.phase = "playing";
+    G.timeLeft = 45; G.lastWholeSec = 45;
+    G.count = 0; G.score = 0; G.torn = 0; G.goldOpened = 0; G.rainbowOpened = 0; G.reversals = 0;
+    G.bagIndex = 1; G.pendingEnd = false; G.idleTime = 0; G.customerMood = 0;
+    particles = []; floaters = [];
+    el.titleScreen.hidden = true;
+    el.resultScreen.hidden = true;
+    stage.classList.add("playing");
+    el.chipTime.classList.remove("danger");
+    spawnBag(true);
+    G.bagEnter = 1;
+    updateHUD(true);
+    announce("開けろ！", "a-white", false);
+  }
+
+  function endGame() {
+    G.phase = "ended";
+    stage.classList.remove("playing");
+    AU.setRustle(0);
+    AU.buzzer();
+    buzz(220);
+    var t = titleFor(G.count);
+    el.resCount.innerHTML = G.count + "<small> 枚</small>";
+    el.resTitle.textContent = t[1];
+    el.resSub.textContent = t[2];
+    el.resScore.textContent = G.score;
+    el.resRub.textContent = G.reversals + "回";
+    el.resTorn.textContent = G.torn + "枚";
+    el.resSpecial.textContent = G.goldOpened + "／" + G.rainbowOpened;
+    var isBest = G.score > G.best;
+    if (isBest) { G.best = G.score; G.bestCount = G.count; }
+    el.resBest.textContent = G.best > 0
+      ? (isBest ? "自己ベスト更新！" : "自己ベスト " + G.bestCount + "枚・" + G.best + "点")
+      : "";
+    el.resultScreen.hidden = false;
+  }
+
+  function toTitle() {
+    AU.click();
+    G.phase = "title";
+    stage.classList.remove("playing");
+    el.resultScreen.hidden = true;
+    el.titleScreen.hidden = false;
+    G.bagType = "normal"; G.progress = G.required * 0.18; G.heat = 0; G.openAmt = 0; G.bagEnter = 1;
+    updateHUD(true); updateGauge();
+  }
+
+  /* ================= announcements ================= */
+  var annTimer = 0;
+  function announce(text, cls, small) {
+    var a = el.announce;
+    a.textContent = text;
+    a.className = "";
+    void a.offsetWidth;
+    a.className = "pop " + cls + (small ? " small" : "");
+  }
+  var bannerTimer = 0;
+  function showBanner(text, cls) {
+    el.banner.textContent = text;
+    el.banner.className = "show " + cls;
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(function () { el.banner.className = ""; }, 1700);
+  }
+
+  function updateHUD(reset) {
+    el.hudTime.textContent = Math.max(0, Math.ceil(G.timeLeft));
+    el.hudCount.textContent = G.count;
+    el.hudScore.textContent = G.score;
+    if (!reset) {
+      [el.chipCount, el.chipScore].forEach(function (c) {
+        c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+      });
+    }
+  }
+
+  var STAGES = [
+    { at: 0,    color: "#35b6ff", label: "" },
+    { at: 0.8,  color: "#2ee66b", label: "いい感じ！" },
+    { at: 0.9,  color: "#ff3b30", label: "あと少し！" },
+    { at: 0.95, color: "#ffd60a", label: "開く！？" }
+  ];
+  function stageOf(r) {
+    var s = STAGES[0];
+    for (var i = 0; i < STAGES.length; i++) if (r >= STAGES[i].at) s = STAGES[i];
+    return s;
+  }
+  function updateGauge() {
+    var r = clamp(G.progress / G.required, 0, 1);
+    var st = stageOf(r);
+    el.gFill.style.transform = "scaleX(" + r + ")";
+    el.gFill.style.background = "repeating-linear-gradient(115deg, rgba(255,255,255,.28) 0 10px, transparent 10px 20px), " + st.color;
+    el.gBar.classList.toggle("hot", r >= 0.9);
+    el.gPct.textContent = Math.floor(r * 100) + "%";
+    el.gPct.style.color = st.color;
+    el.gStage.textContent = st.label;
+    el.gStage.style.color = st.color;
+    var h = clamp(G.heat / 100, 0, 1);
+    el.heatFill.style.transform = "scaleX(" + h + ")";
+    el.heatFill.style.background = h > 0.8 ? "#ff3b30" : (h > 0.52 ? "#ff7a1a" : "#ffb340");
+    el.heatWarn.classList.toggle("on", G.heat > 80 && G.phase === "playing");
+  }
+
+  /* ================= core events ================= */
+  function openBag() {
+    G.phase = "opening";
+    G.seqT = 0; G.seqFlashed = false;
+    AU.setRustle(0);            // silence…
+    el.dark.style.transition = "opacity .07s linear";
+    el.dark.style.opacity = REDUCED ? 0.55 : 0.88;   // …darkness…
+    pointer.down = false;
+  }
+  function flashOpen() {
+    // …then light + sound + vibration all at once
+    el.dark.style.transition = "opacity .22s ease-out";
+    el.dark.style.opacity = 0;
+    el.flash.style.transition = "none";
+    el.flash.style.opacity = REDUCED ? 0.5 : 1;
+    requestAnimationFrame(function () {
+      el.flash.style.transition = "opacity .45s ease-out";
+      el.flash.style.opacity = 0;
+    });
+    var tier = G.bagType === "rainbow" ? 2 : (G.bagType === "gold" ? 1 : 0);
+    AU.pop();
+    AU.fanfare(tier);
+    buzz(tier === 2 ? [60, 50, 60, 50, 160] : tier === 1 ? [50, 40, 110] : [45, 40, 80]);
+    G.count++;
+    var pts = tier === 2 ? 300 : tier === 1 ? 200 : 100;
+    G.score += pts;
+    if (tier === 1) G.goldOpened++;
+    if (tier === 2) {
+      G.rainbowOpened++;
+      G.timeLeft = Math.min(60, G.timeLeft + 5);
+      addFloater("＋5秒", "#2ee66b", -70);
+    }
+    addFloater("＋" + pts, tier === 2 ? "#ff5af2" : tier === 1 ? "#ffd60a" : "#ffffff", 0);
+    announce(tier === 2 ? "虹、開いた！！" : tier === 1 ? "金、開いた！" : "開いた！",
+             tier === 2 ? "a-rainbow" : tier === 1 ? "a-gold" : "a-white", false);
+    burst(tier);
+    G.shake = REDUCED ? 0 : (tier === 2 ? 7 : 4);
+    updateHUD(false);
+  }
+  function tearBag() {
+    G.torn++;
+    G.progress *= 0.2;
+    G.heat = 0; G.heatWarned = 0;
+    G.stun = 0.6;
+    G.timeLeft -= 3;
+    G.crossed = { s80: false, s90: false, s95: false };
+    G.customerMood = Math.min(1, G.customerMood + 0.35);
+    AU.tear(); AU.setRustle(0);
+    buzz([180, 60, 120]);
+    G.shake = REDUCED ? 0 : 9;
+    announce("破れた！ −3秒", "a-red", false);
+    addFloater("−3秒", "#ff3b30", -40);
+    if (G.timeLeft <= 0) { G.timeLeft = 0; G.pendingEnd = true; }
+    updateHUD(true); updateGauge();
+  }
+  function addFloater(text, color, dy) {
+    var L = layout();
+    floaters.push({ x: L.cx, y: L.topY - 26 + (dy || 0), text: text, color: color, t: 0 });
+  }
+  function burst(tier) {
+    var L = layout();
+    var colors = tier === 2
+      ? ["#ff3b6b", "#ff9500", "#ffd60a", "#32d74b", "#0a84ff", "#bf5af2", "#ffffff"]
+      : tier === 1 ? ["#ffd60a", "#ffb300", "#fff3b0", "#ffffff"]
+      : ["#ffffff", "#bfeaff", "#35b6ff", "#ffd23e"];
+    var n = tier === 2 ? 130 : tier === 1 ? 90 : 60;
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, sp = 90 + Math.random() * 340;
+      particles.push({
+        x: L.cx, y: L.topY + 8,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 190,
+        r: 2.5 + Math.random() * 4.5, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 14,
+        color: colors[(Math.random() * colors.length) | 0],
+        t: 0, life: 0.75 + Math.random() * 0.65, rect: Math.random() > 0.45
+      });
+    }
+  }
+
+  /* ================= input: rubbing ================= */
+  function layout() {
+    var W = stage.clientWidth, H = stage.clientHeight;
+    var bagW = Math.min(W * 0.68, 348);
+    var bagH = Math.min(bagW * 1.3, H * 0.5);
+    var bottomY = H - 126;
+    return {
+      W: W, H: H, cx: W / 2, bagW: bagW, bagH: bagH,
+      bottomY: bottomY, topY: bottomY - bagH,
+      counterY: bottomY + 4
+    };
+  }
+  function inRubZone(x, y, L) {
+    return Math.abs(x - L.cx) < L.bagW * 0.68 &&
+           y > L.topY - L.bagH * 0.2 && y < L.topY + L.bagH * 0.42;
+  }
+  function stagePos(e) {
+    var r = stage.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  stage.addEventListener("pointerdown", function (e) {
+    if (e.target.closest("button")) return;
+    AU.init();
+    var p = stagePos(e);
+    pointer.id = e.pointerId; pointer.x = p.x; pointer.y = p.y;
+    pointer.down = true; pointer.lastDir = 0; pointer.runDist = 0;
+    pointer.quality = 0.85; pointer.speed = 0; pointer.crackleAcc = 0; pointer.lastT = 0;
+    try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  });
+  stage.addEventListener("pointermove", function (e) {
+    if (!pointer.down || e.pointerId !== pointer.id) return;
+    e.preventDefault();
+    var p = stagePos(e);
+    var dx = p.x - pointer.x, dy = p.y - pointer.y;
+    var now = e.timeStamp || performance.now();
+    var dt = Math.max(1, now - (pointer.lastT || now)) / 1000;
+    pointer.lastT = now;
+    pointer.x = p.x; pointer.y = p.y;
+    if (G.phase !== "playing" || G.stun > 0) return;
+    var L = layout();
+    if (!inRubZone(p.x, p.y, L)) { pointer.speed *= 0.7; return; }
+    var adx = Math.abs(dx);
+    if (adx < 0.4) return;
+    var instSpeed = adx / dt;
+    pointer.speed = pointer.speed * 0.62 + instSpeed * 0.38;
+    var dir = dx > 0 ? 1 : -1;
+    if (pointer.lastDir !== 0 && dir !== pointer.lastDir) {
+      // direction reversal: the money move
+      pointer.quality = pointer.runDist >= 64 ? 1 : (pointer.runDist >= 36 ? 0.5 : 0.32);
+      if (pointer.runDist >= 40) G.reversals++;
+      pointer.runDist = 0;
+    }
+    pointer.lastDir = dir;
+    pointer.runDist += adx;
+    var eff;
+    if (pointer.runDist < 150) eff = 1.55 - (pointer.runDist / 150) * 0.55;
+    else eff = Math.max(0.1, 1 - (pointer.runDist - 150) / 250);
+    eff *= pointer.quality;
+    if (Math.abs(dy) > adx * 1.6) eff *= 0.35;      // mostly vertical: weak
+    if (pointer.speed > 980) eff *= 0.55;            // frantic = inefficient + hot
+    G.progress += adx * eff;
+    G.idleTime = 0;
+    G.lean = clamp(G.lean + dx * 0.00045, -0.05, 0.05);
+    // heat from speed
+    if (pointer.speed > 780) {
+      G.heat += (pointer.speed - 780) * 0.145 * dt;
+    }
+    // sound
+    var r = clamp(G.progress / G.required, 0, 1);
+    G.rustleLevel = clamp(0.05 + pointer.speed / 2600, 0, 0.42);
+    AU.setRustle(G.rustleLevel, 1500 + r * 1500 + pointer.speed * 0.35);
+    pointer.crackleAcc += adx;
+    if (pointer.crackleAcc > 52) { pointer.crackleAcc = 0; AU.crackle(clamp(pointer.speed / 1100, 0, 1)); }
+    checkThresholds(r);
+    if (G.progress >= G.required) { G.progress = G.required; openBag(); }
+    updateGauge();
+  });
+  function endPointer(e) {
+    if (e.pointerId !== pointer.id) return;
+    pointer.down = false; pointer.id = null; pointer.speed = 0; pointer.lastT = 0;
+    AU.setRustle(0);
+  }
+  stage.addEventListener("pointerup", endPointer);
+  stage.addEventListener("pointercancel", endPointer);
+  stage.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+  document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+
+  var lastAnnounceAt = { s80: 0, s90: 0, s95: 0 };
+  function checkThresholds(r) {
+    var now = performance.now();
+    var defs = [
+      ["s80", 0.8, "いい感じ！", "a-green", 0, true],
+      ["s90", 0.9, "あと少し！", "a-red", 1, false],
+      ["s95", 0.95, "開く！？", "a-gold", 2, false]
+    ];
+    for (var i = 0; i < defs.length; i++) {
+      var d = defs[i];
+      if (r >= d[1] && !G.crossed[d[0]]) {
+        G.crossed[d[0]] = true;
+        if (now - lastAnnounceAt[d[0]] > 900) {
+          lastAnnounceAt[d[0]] = now;
+          announce(d[2], d[3], d[5]);
+          AU.stageUp(d[4]);
+          if (d[4] === 2) buzz(35);
+        }
+      } else if (r < d[1] - 0.045) {
+        G.crossed[d[0]] = false;
+      }
+    }
+  }
+
+  document.getElementById("startBtn").addEventListener("click", startGame);
+  document.getElementById("retryBtn").addEventListener("click", startGame);
+  document.getElementById("toTitleBtn").addEventListener("click", toTitle);
+
+  /* ================= update loop ================= */
+  var lastTs = 0, elapsed = 0;
+  function tick(ts) {
+    requestAnimationFrame(tick);
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    elapsed += dt;
+    update(dt);
+    draw();
+  }
+  function update(dt) {
+    // particles & floaters always
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var p = particles[i]; p.t += dt;
+      p.vy += 620 * dt; p.vx *= (1 - 1.6 * dt);
+      p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      if (p.t > p.life) particles.splice(i, 1);
+    }
+    for (var j = floaters.length - 1; j >= 0; j--) {
+      floaters[j].t += dt; floaters[j].y -= 52 * dt;
+      if (floaters[j].t > 1.15) floaters.splice(j, 1);
+    }
+    G.lean *= Math.pow(0.0018, dt);            // spring back
+    G.shake = Math.max(0, G.shake - dt * 26);
+    if (G.bagEnter < 1) G.bagEnter = Math.min(1, G.bagEnter + dt * 3.4);
+    if (!pointer.down && G.phase === "playing") {
+      pointer.speed *= Math.pow(0.001, dt);
+      G.rustleLevel *= Math.pow(0.0001, dt);
+      if (G.rustleLevel < 0.004) AU.setRustle(0);
+    }
+
+    if (G.phase === "opening") {
+      G.seqT += dt;
+      if (G.seqT >= 0.15 && !G.seqFlashed) { G.seqFlashed = true; flashOpen(); }
+      if (G.seqFlashed) G.openAmt = Math.min(1, G.openAmt + dt * 4.2);
+      if (G.seqT >= 0.92) {
+        G.bagIndex++;
+        G.phase = "playing";
+        spawnBag(false);
+      }
+      return;
+    }
+    if (G.phase !== "playing") return;
+
+    G.bagTime += dt;
+    G.idleTime += dt;
+    if (G.stun > 0) {
+      G.stun -= dt;
+      if (G.stun <= 0 && G.pendingEnd) { G.pendingEnd = false; endGame(); return; }
+    }
+    // timer
+    G.timeLeft -= dt;
+    var whole = Math.ceil(G.timeLeft);
+    if (whole !== G.lastWholeSec) {
+      G.lastWholeSec = whole;
+      el.hudTime.textContent = Math.max(0, whole);
+      if (whole <= 5 && whole > 0) AU.countBeep(false);
+    }
+    el.chipTime.classList.toggle("danger", G.timeLeft <= 10);
+    if (G.timeLeft <= 0) { G.timeLeft = 0; el.hudTime.textContent = "0"; endGame(); return; }
+
+    // progress slowly slips back
+    var r = G.progress / G.required;
+    var decay = G.required * (0.011 + 0.02 * r * r) * dt;
+    if (!pointer.down) decay *= 1.5;
+    G.progress = Math.max(0, G.progress - decay);
+
+    // heat cools when not frantic
+    if (!pointer.down || pointer.speed < 640) G.heat -= 34 * dt;
+    else if (pointer.speed < 780) G.heat -= 10 * dt;
+    G.heat = clamp(G.heat, 0, 112);
+    if (G.heat > 54 && G.heatWarned === 0) {
+      G.heatWarned = 1;
+      announce("熱い！", "a-orange", true);
+      AU.warn(false);
+    } else if (G.heat > 80 && G.heatWarned === 1) {
+      G.heatWarned = 2;
+      announce("破れる！！", "a-red", true);
+      AU.warn(true);
+      buzz(60);
+    } else if (G.heat < 38) {
+      G.heatWarned = 0;
+    }
+    if (G.heat >= 100 && G.stun <= 0) { tearBag(); return; }
+
+    // customers get angrier the longer this bag takes
+    var moodTarget = clamp(G.bagTime / 9, 0, 1) * 0.75 + clamp(1 - G.timeLeft / 45, 0, 1) * 0.25;
+    G.customerMood += (moodTarget - G.customerMood) * Math.min(1, dt * 1.4);
+    var stageNow = G.bagTime > 7 ? 2 : G.bagTime > 4 ? 1 : 0;
+    if (stageNow > G.speechStage) G.speechStage = stageNow;
+
+    updateGauge();
+  }
+
+  /* ================= drawing ================= */
+  function resize() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = stage.clientWidth * dpr;
+    cv.height = stage.clientHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  var PRODUCT_COLORS = ["#e8546d", "#f2a03d", "#4d9de0", "#57b26a", "#f6d743", "#9b6dd6", "#ef7d54", "#3fb8af", "#f2f0e4", "#d64545"];
+  var shelfRnd = mulberry(4242);
+  var shelfItems = [];
+  for (var si = 0; si < 220; si++) {
+    shelfItems.push({ c: PRODUCT_COLORS[(shelfRnd() * PRODUCT_COLORS.length) | 0], h: 0.55 + shelfRnd() * 0.45, stripe: shelfRnd() > 0.5 });
+  }
+
+  function drawBackground(L) {
+    var W = L.W, H = L.H;
+    // wall
+    var wall = ctx.createLinearGradient(0, 0, 0, H);
+    wall.addColorStop(0, "#fdf6e3"); wall.addColorStop(0.55, "#f3e7cd"); wall.addColorStop(1, "#e3d2ae");
+    ctx.fillStyle = wall; ctx.fillRect(0, 0, W, H);
+    // ceiling + lights
+    ctx.fillStyle = "#e8e2d2"; ctx.fillRect(0, 0, W, 46);
+    for (var i = 0; i < 3; i++) {
+      var lx = W * (0.2 + i * 0.3);
+      var glow = ctx.createRadialGradient(lx, 30, 4, lx, 30, 120);
+      glow.addColorStop(0, "rgba(255,250,210,.85)"); glow.addColorStop(1, "rgba(255,250,210,0)");
+      ctx.fillStyle = glow; ctx.fillRect(lx - 120, 0, 240, 150);
+      ctx.fillStyle = "#fffdf2"; rr(lx - 42, 14, 84, 13, 6); ctx.fill();
+      ctx.strokeStyle = "rgba(150,140,110,.5)"; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    // store stripe sign
+    ctx.fillStyle = "#0b8a6e"; ctx.fillRect(0, 46, W, 30);
+    ctx.fillStyle = "#ff8a1e"; ctx.fillRect(0, 76, W, 7);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "17px 'Dela Gothic One', sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("まちのコンビニ", W / 2, 62);
+    ctx.beginPath(); ctx.arc(30, 61, 12, 0, 6.29);
+    ctx.fillStyle = "#ffd23e"; ctx.fill();
+    ctx.fillStyle = "#0b5a48"; ctx.font = "10px 'Dela Gothic One', sans-serif";
+    ctx.fillText("24h", 30, 62);
+    ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.font = "900 11px 'Zen Kaku Gothic New', sans-serif";
+    ctx.textAlign = "right"; ctx.fillText("レジ 1", W - 12, 62); ctx.textAlign = "center";
+
+    drawShelf(6, 96, W * 0.3, L.counterY - 96 - 66, 0);
+    drawShelf(W - 6 - W * 0.3, 96, W * 0.3, L.counterY - 96 - 66, 90);
+    // center back: drink fridge glow
+    var fx = W * 0.36, fw = W * 0.28, fy = 96, fh = L.counterY - 96 - 66;
+    ctx.fillStyle = "#bfe3ec"; rr(fx, fy, fw, fh, 8); ctx.fill();
+    ctx.strokeStyle = "#7fb3c2"; ctx.lineWidth = 3; ctx.stroke();
+    for (var row = 0; row < 5; row++) {
+      var rowH = (fh - 20) / 5;
+      var ry = fy + 12 + row * rowH;
+      for (var col = 0; col < 4; col++) {
+        var bw = (fw - 16) / 4 - 7;
+        var bx = fx + 10 + col * (fw - 16) / 4;
+        var bh = Math.min(rowH - 20, bw * 3.7);
+        var by = ry + rowH - 12 - bh;
+        ctx.fillStyle = PRODUCT_COLORS[(row * 5 + col * 3) % PRODUCT_COLORS.length];
+        // bottle: shoulders, body, cap, label
+        ctx.beginPath();
+        ctx.moveTo(bx + bw * 0.32, by + 7);
+        ctx.quadraticCurveTo(bx, by + 13, bx, by + 22);
+        ctx.lineTo(bx, by + bh); ctx.lineTo(bx + bw, by + bh);
+        ctx.lineTo(bx + bw, by + 22);
+        ctx.quadraticCurveTo(bx + bw, by + 13, bx + bw * 0.68, by + 7);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,.85)";
+        ctx.fillRect(bx + 1, by + bh * 0.42, bw - 2, bh * 0.3);
+        ctx.fillStyle = "rgba(0,0,0,.18)";
+        ctx.fillRect(bx + 1, by + bh * 0.42, bw - 2, 3);
+        ctx.fillStyle = "#e8e8e8"; rr(bx + bw * 0.3, by, bw * 0.4, 8, 2); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,.55)";
+        ctx.fillRect(bx + 2, by + 16, 3, bh - 22);
+      }
+      ctx.fillStyle = "rgba(90,140,155,.55)";
+      ctx.fillRect(fx + 4, ry + rowH - 9, fw - 8, 3);
+    }
+    var glass = ctx.createLinearGradient(fx, fy, fx + fw, fy + fh);
+    glass.addColorStop(0, "rgba(255,255,255,.34)"); glass.addColorStop(0.4, "rgba(255,255,255,.05)");
+    glass.addColorStop(0.65, "rgba(255,255,255,.22)"); glass.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = glass; rr(fx, fy, fw, fh, 8); ctx.fill();
+  }
+  function drawShelf(x, y, w, h, offset) {
+    ctx.fillStyle = "#d9c9a3"; rr(x, y, w, h, 6); ctx.fill();
+    ctx.fillStyle = "#c8b48a"; ctx.fillRect(x, y, w, 8);
+    var rows = 5, idx = offset;
+    for (var row = 0; row < rows; row++) {
+      var shelfY = y + (row + 1) * h / rows;
+      var baseY = shelfY - 7;
+      var px = x + 5;
+      while (px < x + w - 18) {
+        var it = shelfItems[idx % shelfItems.length]; idx++;
+        var pw = 19 + (idx % 4) * 5;
+        var ph = (h / rows - 15) * (0.4 + it.h * 0.34);
+        var py = baseY - ph;
+        ctx.fillStyle = it.c;
+        if (idx % 3 === 0) {
+          // can
+          rr(px, py, pw * 0.78, ph, 3); ctx.fill();
+          ctx.fillStyle = "rgba(230,235,238,.95)";
+          ctx.beginPath(); ctx.ellipse(px + pw * 0.39, py + 2, pw * 0.39, 3.4, 0, 0, 6.29); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,.8)";
+          ctx.fillRect(px + 1.5, py + ph * 0.38, pw * 0.78 - 3, ph * 0.26);
+          ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(px + 2.5, py + 6, 3, ph - 12);
+          px += pw * 0.78 + 4;
+        } else {
+          // snack / cup package with a label band
+          rr(px, py, pw, ph, 3); ctx.fill();
+          ctx.fillStyle = "rgba(0,0,0,.16)"; ctx.fillRect(px, py, pw, 4);
+          if (it.stripe) { ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(px + 2, py + ph * 0.34, pw - 4, ph * 0.3); }
+          ctx.fillStyle = "rgba(0,0,0,.13)"; ctx.fillRect(px + pw - 3.5, py, 3.5, ph);
+          ctx.fillStyle = "rgba(255,255,255,.4)"; ctx.fillRect(px + 2.5, py + 6, 3, ph - 12);
+          px += pw + 4;
+        }
+      }
+      ctx.fillStyle = "#b39b6d"; ctx.fillRect(x + 2, shelfY - 7, w - 4, 5);
+      ctx.fillStyle = "#fff8e6"; ctx.fillRect(x + 2, shelfY - 2, w - 4, 4);
+    }
+    ctx.strokeStyle = "rgba(140,115,70,.5)"; ctx.lineWidth = 2; rr(x, y, w, h, 6); ctx.stroke();
+  }
+
+  var CUSTOMERS = [
+    { fx: 0.145, scale: 1, skin: "#f6c79b", hair: "#3a2c22", shirt: "#4d7dd1", style: "cap", moodOff: 0.12 },
+    { fx: 0.812, scale: 1.04, skin: "#eeb287", hair: "#181818", shirt: "#c94f6d", style: "bun", moodOff: 0 },
+    { fx: 0.5, scale: 0.72, skin: "#f9d3ac", hair: "#6b4a2a", shirt: "#57a773", style: "flat", moodOff: -0.15, back: true }
+  ];
+  function drawCustomer(c, L) {
+    var mood = G.phase === "title" ? 0.08 : clamp(G.customerMood + c.moodOff, 0, 1);
+    var x = L.W * c.fx;
+    var s = c.scale * (L.W / 400);
+    var bob = Math.sin(elapsed * (2 + mood * 7) + c.fx * 20) * (0.8 + mood * 2.2);
+    // the customer at the back of the queue peeks over the bag
+    var headY = c.back ? L.topY - 58 + bob : L.counterY + 6 - 118 * s + bob;
+    var baseY = headY + 118 * s;
+    var headR = 30 * s;
+    ctx.save();
+    ctx.translate(x, 0);
+    // shadow / body
+    ctx.fillStyle = "rgba(90,70,40,.18)";
+    ctx.beginPath(); ctx.ellipse(0, baseY + 4, 44 * s, 9 * s, 0, 0, 6.29); ctx.fill();
+    var bodyGrad = ctx.createLinearGradient(-40 * s, 0, 40 * s, 0);
+    bodyGrad.addColorStop(0, shade(c.shirt, -28)); bodyGrad.addColorStop(0.5, c.shirt); bodyGrad.addColorStop(1, shade(c.shirt, -34));
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.moveTo(-42 * s, baseY + 6);
+    ctx.quadraticCurveTo(-44 * s, headY + headR + 16 * s, -18 * s, headY + headR + 4 * s);
+    ctx.lineTo(18 * s, headY + headR + 4 * s);
+    ctx.quadraticCurveTo(44 * s, headY + headR + 16 * s, 42 * s, baseY + 6);
+    ctx.closePath(); ctx.fill();
+    // crossed arms when angry
+    if (mood > 0.45) {
+      ctx.strokeStyle = shade(c.shirt, -45); ctx.lineWidth = 11 * s; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-30 * s, headY + headR + 34 * s); ctx.lineTo(26 * s, headY + headR + 52 * s); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(30 * s, headY + headR + 34 * s); ctx.lineTo(-26 * s, headY + headR + 52 * s); ctx.stroke();
+    } else {
+      ctx.strokeStyle = shade(c.shirt, -30); ctx.lineWidth = 11 * s; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-34 * s, headY + headR + 22 * s); ctx.lineTo(-38 * s, baseY - 14 * s); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(34 * s, headY + headR + 22 * s); ctx.lineTo(38 * s, baseY - 14 * s); ctx.stroke();
+    }
+    // neck + head
+    ctx.fillStyle = shade(c.skin, -18);
+    ctx.fillRect(-8 * s, headY + headR - 8 * s, 16 * s, 16 * s);
+    var faceGrad = ctx.createRadialGradient(-headR * 0.35, headY - headR * 0.4, headR * 0.2, 0, headY, headR * 1.25);
+    faceGrad.addColorStop(0, shade(c.skin, 22)); faceGrad.addColorStop(1, shade(c.skin, -14));
+    ctx.fillStyle = faceGrad;
+    ctx.beginPath(); ctx.arc(0, headY, headR, 0, 6.29); ctx.fill();
+    ctx.fillStyle = c.skin; // ears
+    ctx.beginPath(); ctx.arc(-headR, headY + 2 * s, 6 * s, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(headR, headY + 2 * s, 6 * s, 0, 6.29); ctx.fill();
+    // hair
+    ctx.fillStyle = c.hair;
+    if (c.style === "bun") {
+      ctx.beginPath(); ctx.arc(0, headY - headR - 6 * s, 11 * s, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, headY - headR * 0.28, headR * 1.02, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-headR * 0.92, headY + headR * 0.25, 7 * s, headR * 0.62, 0, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(headR * 0.92, headY + headR * 0.25, 7 * s, headR * 0.62, 0, 0, 6.29); ctx.fill();
+    } else if (c.style === "cap") {
+      ctx.beginPath(); ctx.arc(0, headY - headR * 0.32, headR * 1.03, Math.PI, 6.29); ctx.fill();
+      ctx.fillStyle = shade(c.hair, 26);
+      ctx.beginPath(); ctx.ellipse(0, headY - headR * 0.34, headR * 1.06, 6 * s, 0, 0, 6.29); ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.arc(0, headY - headR * 0.42, headR * 0.98, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
+    }
+    // brows (angle by mood)
+    ctx.strokeStyle = "#2b2018"; ctx.lineWidth = 3.4 * s; ctx.lineCap = "round";
+    var browY = headY - 7 * s, tilt = mood * 7 * s;
+    ctx.beginPath(); ctx.moveTo(-17 * s, browY - tilt * 0.4); ctx.lineTo(-5 * s, browY + tilt); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(17 * s, browY - tilt * 0.4); ctx.lineTo(5 * s, browY + tilt); ctx.stroke();
+    // eyes
+    ctx.fillStyle = "#241a12";
+    var eyeH = mood > 0.7 ? 2.2 * s : 3.6 * s;
+    ctx.beginPath(); ctx.ellipse(-11 * s, headY + 2 * s, 3 * s, eyeH, 0, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(11 * s, headY + 2 * s, 3 * s, eyeH, 0, 0, 6.29); ctx.fill();
+    // nose + cheeks
+    ctx.strokeStyle = "rgba(160,100,60,.55)"; ctx.lineWidth = 2 * s;
+    ctx.beginPath(); ctx.moveTo(1 * s, headY + 5 * s); ctx.lineTo(-1.5 * s, headY + 11 * s); ctx.stroke();
+    ctx.fillStyle = mood > 0.6 ? "rgba(240,90,70,.4)" : "rgba(245,150,120,.28)";
+    ctx.beginPath(); ctx.ellipse(-18 * s, headY + 11 * s, 6.5 * s, 4 * s, 0, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(18 * s, headY + 11 * s, 6.5 * s, 4 * s, 0, 0, 6.29); ctx.fill();
+    // mouth
+    ctx.strokeStyle = "#7a4030"; ctx.lineWidth = 3 * s;
+    ctx.beginPath();
+    if (mood < 0.3) ctx.arc(0, headY + 13 * s, 8 * s, 0.25, Math.PI - 0.25);
+    else if (mood < 0.65) { ctx.moveTo(-7 * s, headY + 18 * s); ctx.lineTo(7 * s, headY + 18 * s); }
+    else ctx.arc(0, headY + 26 * s, 8 * s, Math.PI + 0.35, 6.29 - 0.35);
+    ctx.stroke();
+    // anger vein + sweat
+    if (mood > 0.72) {
+      ctx.strokeStyle = "#e8321e"; ctx.lineWidth = 3 * s;
+      var vx = headR * 0.62, vy = headY - headR * 0.62;
+      ctx.beginPath();
+      ctx.moveTo(vx - 6 * s, vy); ctx.quadraticCurveTo(vx, vy - 6 * s, vx + 6 * s, vy);
+      ctx.moveTo(vx, vy - 7 * s); ctx.quadraticCurveTo(vx + 5 * s, vy, vx, vy + 7 * s);
+      ctx.stroke();
+    }
+    if (mood > 0.45 && mood <= 0.85) {
+      var sw = (elapsed * 0.7 + c.fx) % 1;
+      ctx.fillStyle = "rgba(90,180,240,.85)";
+      ctx.beginPath();
+      ctx.ellipse(headR * 0.95, headY - headR * 0.3 + sw * 26 * s, 3.4 * s, 5 * s, 0, 0, 6.29);
+      ctx.fill();
+    }
+    ctx.restore();
+    return { x: x, headY: headY, headR: headR, mood: mood };
+  }
+  function shade(hex, amt) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = clamp((n >> 16) + amt, 0, 255), g = clamp(((n >> 8) & 255) + amt, 0, 255), b = clamp((n & 255) + amt, 0, 255);
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
+  var SPEECH = ["", "まだ…？", "遅いよ！！"];
+  function drawSpeech(info, L, side) {
+    if (G.phase !== "playing" || G.speechStage === 0) return;
+    var text = SPEECH[G.speechStage];
+    ctx.font = "900 15px 'Zen Kaku Gothic New', sans-serif";
+    var w = ctx.measureText(text).width + 24, h = 34;
+    var x = clamp(info.x + (side < 0 ? -w - 6 : 6), 6, L.W - w - 6);
+    var y = Math.max(92, info.headY - info.headR - h - 8);
+    ctx.fillStyle = "rgba(0,0,0,.18)"; rr(x + 2, y + 3, w, h, 12); ctx.fill();
+    ctx.fillStyle = "#ffffff"; rr(x, y, w, h, 12); ctx.fill();
+    ctx.beginPath();
+    var tx = clamp(info.x, x + 14, x + w - 14);
+    ctx.moveTo(tx - 7, y + h - 2); ctx.lineTo(tx + 7, y + h - 2); ctx.lineTo(info.x, y + h + 12);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = G.speechStage === 2 ? "#d92c1a" : "#33424a";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(text, x + w / 2, y + h / 2 + 1);
+  }
+
+  function drawCounter(L) {
+    var W = L.W, cy = L.counterY;
+    // counter top (perspective)
+    var top = ctx.createLinearGradient(0, cy - 26, 0, cy + 8);
+    top.addColorStop(0, "#f7f2e4"); top.addColorStop(1, "#d8cdb2");
+    ctx.fillStyle = top;
+    ctx.beginPath();
+    ctx.moveTo(0, cy + 8); ctx.lineTo(W * 0.06, cy - 26); ctx.lineTo(W * 0.94, cy - 26); ctx.lineTo(W, cy + 8);
+    ctx.closePath(); ctx.fill();
+    // front panel
+    var front = ctx.createLinearGradient(0, cy, 0, L.H);
+    front.addColorStop(0, "#0e7a66"); front.addColorStop(1, "#084f42");
+    ctx.fillStyle = front; ctx.fillRect(0, cy + 8, W, L.H - cy);
+    ctx.fillStyle = "#ff8a1e"; ctx.fillRect(0, cy + 8, W, 6);
+    ctx.fillStyle = "rgba(255,255,255,.13)";
+    for (var i = 0; i < 5; i++) ctx.fillRect(W * (0.08 + i * 0.19), cy + 26, W * 0.12, 4);
+    // barcode reader (left)
+    var rx = W * 0.1, ry = cy - 24;
+    ctx.strokeStyle = "rgba(40,50,55,.75)"; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(rx + 14, ry - 6);
+    for (var k = 0; k < 5; k++) ctx.quadraticCurveTo(rx + 30 + k * 9, ry + 8 - (k % 2) * 12, rx + 38 + k * 9, ry + 2);
+    ctx.stroke();
+    ctx.fillStyle = "#2c3a40";
+    ctx.beginPath(); ctx.ellipse(rx, ry + 4, 20, 7, 0, 0, 6.29); ctx.fill();
+    ctx.save(); ctx.translate(rx, ry - 16); ctx.rotate(-0.32);
+    var rg = ctx.createLinearGradient(-16, 0, 16, 0);
+    rg.addColorStop(0, "#46565e"); rg.addColorStop(0.5, "#5d707a"); rg.addColorStop(1, "#33424a");
+    ctx.fillStyle = rg; rr(-15, -22, 30, 40, 9); ctx.fill();
+    ctx.fillStyle = "#1c262b"; rr(-11, -19, 22, 13, 5); ctx.fill();
+    var blink = (elapsed % 1.6) < 1.15;
+    ctx.fillStyle = blink ? "rgba(255,45,45,.95)" : "rgba(255,45,45,.25)";
+    if (blink) { ctx.shadowColor = "#ff2d2d"; ctx.shadowBlur = 12; }
+    ctx.fillRect(-8, -14, 16, 3.5);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#ffd23e"; ctx.beginPath(); ctx.arc(0, 8, 4.5, 0, 6.29); ctx.fill();
+    ctx.restore();
+    // POS screen back (right)
+    var px = W * 0.928, py = cy - 24;
+    ctx.fillStyle = "#2c3a40"; ctx.fillRect(px - 5, py - 44, 10, 46);
+    ctx.beginPath(); ctx.ellipse(px, py + 4, 20, 7, 0, 0, 6.29); ctx.fill();
+    var pg = ctx.createLinearGradient(px - 30, py - 108, px + 30, py - 44);
+    pg.addColorStop(0, "#4a5a62"); pg.addColorStop(1, "#2e3c43");
+    ctx.fillStyle = pg; rr(px - 31, py - 110, 62, 66, 8); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#ffd23e"; rr(px - 22, py - 99, 32, 17, 4); ctx.fill();
+    ctx.fillStyle = "#5c3a00"; ctx.font = "900 10px 'Zen Kaku Gothic New', sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("袋 有料", px - 6, py - 90);
+    ctx.fillStyle = "rgba(255,255,255,.5)";
+    for (var r2 = 0; r2 < 3; r2++) ctx.fillRect(px - 22, py - 73 + r2 * 9, 42 - r2 * 9, 4);
+    // receipt curling out
+    ctx.fillStyle = "#fffdf4";
+    ctx.beginPath();
+    ctx.moveTo(px + 14, py - 46);
+    ctx.quadraticCurveTo(px + 30, py - 30, px + 22, py - 12);
+    ctx.quadraticCurveTo(px + 16, py - 26, px + 6, py - 40);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(150,150,140,.6)"; ctx.lineWidth = 1; ctx.stroke();
+  }
+
+  function drawItem(kind, x, y, s) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.fillStyle = "rgba(90,70,40,.22)";
+    ctx.beginPath(); ctx.ellipse(0, 4, 26, 6, 0, 0, 6.29); ctx.fill();
+    if (kind === "onigiri") {
+      ctx.fillStyle = "#fdfdf8";
+      ctx.beginPath();
+      ctx.moveTo(0, -46); ctx.quadraticCurveTo(26, -12, 24, 2); ctx.lineTo(-24, 2);
+      ctx.quadraticCurveTo(-26, -12, 0, -46); ctx.fill();
+      ctx.strokeStyle = "rgba(160,160,150,.7)"; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = "#22392e"; rr(-11, -20, 22, 22, 3); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.16)"; ctx.fillRect(-8, -18, 5, 18);
+      ctx.fillStyle = "#e8546d"; ctx.beginPath(); ctx.arc(0, -34, 5, 0, 6.29); ctx.fill();
+    } else if (kind === "pudding") {
+      ctx.fillStyle = "#f6c453";
+      ctx.beginPath(); ctx.moveTo(-20, -30); ctx.lineTo(20, -30); ctx.lineTo(15, 2); ctx.lineTo(-15, 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#b96a1e"; ctx.beginPath(); ctx.ellipse(0, -30, 20, 6, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#fff3d6"; rr(-21, -38, 42, 9, 4); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.fillRect(-14, -26, 6, 24);
+    } else if (kind === "drink") {
+      ctx.fillStyle = "#3f9be0"; rr(-13, -44, 26, 46, 7); ctx.fill();
+      ctx.fillStyle = "#2b76b5"; ctx.fillRect(-13, -20, 26, 12);
+      ctx.fillStyle = "#ffffff"; ctx.font = "900 11px 'Zen Kaku Gothic New', sans-serif";
+      ctx.textAlign = "center"; ctx.fillText("茶", 0, -11);
+      ctx.fillStyle = "#e8546d"; rr(-8, -54, 16, 11, 3); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(-9, -40, 5, 36);
+    } else if (kind === "bread") {
+      ctx.fillStyle = "#e8a558";
+      ctx.beginPath(); ctx.ellipse(0, -16, 28, 19, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#f4c47e"; ctx.beginPath(); ctx.ellipse(-4, -22, 20, 12, -0.2, 0, 6.29); ctx.fill();
+      ctx.strokeStyle = "#c47f35"; ctx.lineWidth = 3; ctx.lineCap = "round";
+      for (var i = -1; i <= 1; i++) {
+        ctx.beginPath(); ctx.moveTo(i * 13 - 5, -30); ctx.quadraticCurveTo(i * 13, -24, i * 13 + 5, -30); ctx.stroke();
+      }
+      ctx.fillStyle = "rgba(255,255,255,.75)"; rr(-26, -8, 52, 11, 5); ctx.fill();
+      ctx.fillStyle = "#c94f6d"; ctx.font = "900 9px 'Zen Kaku Gothic New', sans-serif";
+      ctx.textAlign = "center"; ctx.fillText("メロンパン", 0, 0.5);
+    } else { // bento
+      ctx.fillStyle = "#2c3a40"; rr(-30, -20, 60, 22, 5); ctx.fill();
+      ctx.fillStyle = "rgba(200,230,240,.55)"; rr(-28, -27, 56, 12, 5); ctx.fill();
+      ctx.fillStyle = "#fdfdf8"; ctx.beginPath(); ctx.ellipse(-13, -21, 13, 5, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#e8863a"; ctx.beginPath(); ctx.ellipse(13, -21, 12, 5, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#57b26a"; ctx.beginPath(); ctx.arc(0, -22, 4.5, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#ffd23e"; rr(-30, -12, 24, 10, 3); ctx.fill();
+      ctx.fillStyle = "#5c3a00"; ctx.font = "900 8px 'Zen Kaku Gothic New', sans-serif";
+      ctx.textAlign = "center"; ctx.fillText("半額", -18, -6.5);
+    }
+    ctx.restore();
+  }
+
+  function bagPalette(type) {
+    if (type === "gold") return { top: "rgba(255,226,110,.92)", mid: "rgba(255,190,40,.78)", bot: "rgba(230,140,10,.85)", edge: "rgba(150,95,0,.65)", print: "rgba(140,85,0,.55)", inner: "#7a4d00" };
+    if (type === "rainbow") return { top: "rgba(255,255,255,.85)", mid: "rgba(255,255,255,.6)", bot: "rgba(240,240,255,.8)", edge: "rgba(120,110,160,.6)", print: "rgba(110,90,180,.5)", inner: "#3d2b6e" };
+    return { top: "rgba(255,255,255,.94)", mid: "rgba(238,246,250,.72)", bot: "rgba(205,224,233,.88)", edge: "rgba(120,150,165,.6)", print: "rgba(11,138,110,.5)", inner: "#33505e" };
+  }
+
+  function drawBag(L) {
+    var ratio = G.phase === "title"
+      ? 0.16 + Math.sin(elapsed * 1.6) * 0.05
+      : clamp(G.progress / G.required, 0, 1);
+    var open = G.openAmt;
+    var mouth = Math.pow(ratio, 1.35) * 0.85 + open * 0.9;
+    var enter = 1 - Math.pow(1 - G.bagEnter, 3);
+    var w = L.bagW, h = L.bagH, hw = w / 2;
+    var heatShake = G.heat > 80 && G.phase === "playing" ? (Math.random() - 0.5) * 3.4 : 0;
+    var stunShake = G.stun > 0 ? (Math.random() - 0.5) * 5 : 0;
+    var cx = L.cx + heatShake + stunShake;
+    var bottomY = L.bottomY + (1 - enter) * 60;
+    var pal = bagPalette(G.bagType);
+    var inflate = 1 + ratio * 0.05 + open * 0.1;
+
+    // shadow on counter
+    ctx.fillStyle = "rgba(70,55,30,.3)";
+    ctx.beginPath(); ctx.ellipse(cx, L.bottomY + 7, hw * 0.92 * inflate, 13, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "rgba(70,55,30,.18)";
+    ctx.beginPath(); ctx.ellipse(cx, L.bottomY + 7, hw * 1.12 * inflate, 18, 0, 0, 6.29); ctx.fill();
+
+    // light rays when opened
+    if (open > 0.05) {
+      ctx.save();
+      ctx.translate(cx, L.topY + 10);
+      ctx.rotate(elapsed * 0.7);
+      for (var i = 0; i < 12; i++) {
+        ctx.rotate(Math.PI / 6);
+        var ray = ctx.createLinearGradient(0, 0, 0, -w * 1.05);
+        var rc = G.bagType === "rainbow"
+          ? "hsla(" + ((i * 30 + elapsed * 160) % 360) + ",95%,65%,"
+          : G.bagType === "gold" ? "rgba(255,200,40," : "rgba(255,240,180,";
+        ray.addColorStop(0, rc + (0.5 * open) + ")");
+        ray.addColorStop(1, rc + "0)");
+        ctx.fillStyle = ray;
+        ctx.beginPath(); ctx.moveTo(-13, 0); ctx.lineTo(13, 0); ctx.lineTo(0, -w * 1.05); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.translate(cx, bottomY);
+    ctx.rotate(G.lean + Math.sin(elapsed * 2.1) * 0.004);
+    ctx.scale(inflate * (0.7 + 0.3 * enter), (0.82 + 0.18 * enter) * (1 + open * 0.04));
+    ctx.globalAlpha = 0.25 + 0.75 * enter;
+
+    var topY = -h, bulge = hw * (0.9 + ratio * 0.1);
+    // handles (behind body top edge, loop up)
+    var handleSpread = hw * (0.52 + mouth * 0.3);
+    ctx.lineCap = "round";
+    [-1, 1].forEach(function (side) {
+      var hx = side * handleSpread;
+      ctx.strokeStyle = "rgba(90,115,130,.35)"; ctx.lineWidth = 13;
+      ctx.beginPath();
+      ctx.moveTo(hx - side * hw * 0.2, topY + 14);
+      ctx.quadraticCurveTo(hx - side * 4, topY - h * 0.2, hx + side * hw * 0.16, topY + 10);
+      ctx.stroke();
+      ctx.strokeStyle = G.bagType === "gold" ? "rgba(255,205,60,.9)" : "rgba(252,254,255,.92)";
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(hx - side * hw * 0.2, topY + 13);
+      ctx.quadraticCurveTo(hx - side * 4, topY - h * 0.2 - 2, hx + side * hw * 0.16, topY + 9);
+      ctx.stroke();
+    });
+
+    // body path
+    function bodyPath() {
+      ctx.beginPath();
+      ctx.moveTo(-hw * 0.84, topY + 6);
+      ctx.bezierCurveTo(-bulge, topY + h * 0.3, -bulge * 0.96, -h * 0.28, -hw * 0.8, -8);
+      ctx.quadraticCurveTo(-hw * 0.78, 0, -hw * 0.6, 0);
+      ctx.lineTo(hw * 0.6, 0);
+      ctx.quadraticCurveTo(hw * 0.78, 0, hw * 0.8, -8);
+      ctx.bezierCurveTo(bulge * 0.96, -h * 0.28, bulge, topY + h * 0.3, hw * 0.84, topY + 6);
+      ctx.quadraticCurveTo(0, topY - 4 - mouth * 10, -hw * 0.84, topY + 6);
+      ctx.closePath();
+    }
+    var bodyGrad = ctx.createLinearGradient(0, topY, 0, 0);
+    bodyGrad.addColorStop(0, pal.top); bodyGrad.addColorStop(0.45, pal.mid); bodyGrad.addColorStop(1, pal.bot);
+    bodyPath(); ctx.fillStyle = bodyGrad; ctx.fill();
+
+    ctx.save();
+    bodyPath(); ctx.clip();
+    if (G.bagType === "rainbow") {
+      var hue = (elapsed * 90) % 360;
+      var rg = ctx.createLinearGradient(-hw, topY, hw, 0);
+      for (var s2 = 0; s2 <= 6; s2++) {
+        rg.addColorStop(s2 / 6, "hsla(" + ((hue + s2 * 55) % 360) + ",95%,68%,.55)");
+      }
+      ctx.fillStyle = rg; ctx.fillRect(-hw, topY - 10, w, h + 10);
+    }
+    // side shading for roundness
+    var side = ctx.createLinearGradient(-hw, 0, hw, 0);
+    side.addColorStop(0, "rgba(70,100,120,.34)");
+    side.addColorStop(0.22, "rgba(70,100,120,0)");
+    side.addColorStop(0.5, "rgba(255,255,255,.22)");
+    side.addColorStop(0.8, "rgba(70,100,120,0)");
+    side.addColorStop(1, "rgba(70,100,120,.38)");
+    ctx.fillStyle = side; ctx.fillRect(-hw, topY - 10, w, h + 10);
+    // heat glow at the mouth
+    if (G.heat > 30 && G.phase === "playing") {
+      var hg = ctx.createRadialGradient(0, topY + 16, 6, 0, topY + 16, hw * 1.15);
+      var ha = clamp((G.heat - 30) / 70, 0, 1) * (0.55 + Math.sin(elapsed * 14) * 0.14);
+      hg.addColorStop(0, "rgba(255,70,20," + ha + ")");
+      hg.addColorStop(0.55, "rgba(255,140,0," + ha * 0.55 + ")");
+      hg.addColorStop(1, "rgba(255,140,0,0)");
+      ctx.fillStyle = hg; ctx.fillRect(-hw, topY - 20, w, h * 0.75);
+    }
+    // wrinkles
+    for (var wi = 0; wi < G.wrinkles.length; wi++) {
+      var wr = G.wrinkles[wi];
+      var wx = wr.x * hw * 0.86, wy = topY + 18 + wr.y * (h - 40);
+      var wlen = wr.len * h * 0.5;
+      ctx.strokeStyle = wr.light
+        ? "rgba(255,255,255," + wr.a + ")"
+        : "rgba(105,135,155," + wr.a * 0.8 + ")";
+      ctx.lineWidth = wr.w;
+      ctx.beginPath();
+      ctx.moveTo(wx, wy);
+      ctx.quadraticCurveTo(wx + wr.bend * hw * 0.4, wy + wlen * 0.5, wx + wr.bend * hw * 0.15, wy + wlen);
+      ctx.stroke();
+    }
+    // diagonal gloss streaks
+    ctx.save();
+    ctx.rotate(-0.42);
+    var gloss = ctx.createLinearGradient(-hw * 0.7, 0, -hw * 0.1, 0);
+    gloss.addColorStop(0, "rgba(255,255,255,0)");
+    gloss.addColorStop(0.5, "rgba(255,255,255,.5)");
+    gloss.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = gloss;
+    ctx.fillRect(-hw * 0.72, topY - h * 0.4, hw * 0.62, h * 1.9);
+    ctx.fillStyle = "rgba(255,255,255,.28)";
+    ctx.fillRect(hw * 0.34, topY - h * 0.4, hw * 0.2, h * 1.9);
+    ctx.restore();
+    // printed logo
+    ctx.strokeStyle = pal.print; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, -h * 0.42, hw * 0.3, 0, 6.29); ctx.stroke();
+    ctx.fillStyle = pal.print;
+    ctx.font = Math.round(hw * 0.3) + "px 'Dela Gothic One', sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("袋", 0, -h * 0.42 + 1);
+    ctx.font = "900 " + Math.round(hw * 0.105) + "px 'Zen Kaku Gothic New', sans-serif";
+    ctx.fillText("ありがとうございました", 0, -h * 0.42 + hw * 0.44);
+    // bottom gusset folds
+    ctx.strokeStyle = "rgba(105,135,155,.4)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-hw * 0.8, -6); ctx.lineTo(-hw * 0.34, -h * 0.16); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(hw * 0.8, -6); ctx.lineTo(hw * 0.34, -h * 0.16); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-hw * 0.34, -h * 0.16); ctx.quadraticCurveTo(0, -h * 0.1, hw * 0.34, -h * 0.16); ctx.stroke();
+    // torn rip
+    if (G.stun > 0) {
+      ctx.strokeStyle = "rgba(220,40,25," + clamp(G.stun * 1.6, 0, 0.95) + ")";
+      ctx.lineWidth = 3.5; ctx.lineJoin = "round";
+      ctx.beginPath();
+      var ripY = topY + h * 0.22;
+      ctx.moveTo(-hw * 0.7, ripY);
+      for (var rp = 1; rp <= 8; rp++) {
+        ctx.lineTo(-hw * 0.7 + (hw * 1.4 * rp) / 8, ripY + (rp % 2 ? -13 : 11) + rp * 2.4);
+      }
+      ctx.stroke();
+    }
+    ctx.restore(); // unclip
+
+    // outline + rim light
+    bodyPath(); ctx.strokeStyle = pal.edge; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-hw * 0.8, topY + h * 0.16);
+    ctx.bezierCurveTo(-bulge * 0.94, topY + h * 0.4, -bulge * 0.9, -h * 0.3, -hw * 0.74, -12);
+    ctx.stroke();
+
+    // mouth: back lip, dark opening, front lip
+    var mouthRx = hw * (0.1 + mouth * 0.62);
+    var mouthRy = 3.5 + mouth * h * 0.085;
+    var mouthY = topY + 7;
+    ctx.fillStyle = G.bagType === "gold" ? "rgba(255,214,80,.95)" : "rgba(250,253,255,.95)";
+    ctx.beginPath(); ctx.ellipse(0, mouthY - mouthRy * 0.55, mouthRx * 1.14, mouthRy * 0.95, 0, Math.PI, 6.29); ctx.fill();
+    var inner = ctx.createRadialGradient(0, mouthY, 2, 0, mouthY, Math.max(8, mouthRx));
+    inner.addColorStop(0, "#10181d"); inner.addColorStop(0.72, pal.inner); inner.addColorStop(1, "rgba(30,45,55,.85)");
+    ctx.fillStyle = inner;
+    ctx.beginPath(); ctx.ellipse(0, mouthY, mouthRx, mouthRy, 0, 0, 6.29); ctx.fill();
+    if (mouth > 0.12) {
+      ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = 1.6;
+      for (var fi = -2; fi <= 2; fi++) {
+        ctx.beginPath();
+        ctx.ellipse(fi * mouthRx * 0.3, mouthY, mouthRx * 0.32, mouthRy * 0.8, 0, 0.3, Math.PI - 0.3);
+        ctx.stroke();
+      }
+    }
+    // front lip flap
+    var flap = 4 + mouth * h * 0.07;
+    var flapGrad = ctx.createLinearGradient(0, mouthY, 0, mouthY + flap + 12);
+    flapGrad.addColorStop(0, G.bagType === "gold" ? "rgba(255,226,110,.96)" : "rgba(255,255,255,.96)");
+    flapGrad.addColorStop(1, "rgba(215,232,240,.55)");
+    ctx.fillStyle = flapGrad;
+    ctx.beginPath();
+    ctx.moveTo(-mouthRx * 1.12, mouthY);
+    ctx.quadraticCurveTo(0, mouthY + mouthRy * 1.5 + flap, mouthRx * 1.12, mouthY);
+    ctx.quadraticCurveTo(0, mouthY + mouthRy * 0.7, -mouthRx * 1.12, mouthY);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = pal.edge; ctx.lineWidth = 1.8; ctx.stroke();
+    // crumpled sealed edge when nearly closed
+    if (mouth < 0.3) {
+      ctx.strokeStyle = "rgba(120,150,165," + (0.75 - mouth * 1.6) + ")";
+      ctx.lineWidth = 2.4; ctx.lineJoin = "round";
+      ctx.beginPath();
+      var seg = 9;
+      for (var ci = 0; ci <= seg; ci++) {
+        var cxx = -hw * 0.62 + (hw * 1.24 * ci) / seg;
+        var cyy = mouthY - 3 + Math.sin(ci * 2.4 + G.seed % 7) * 4.5;
+        if (ci === 0) ctx.moveTo(cxx, cyy); else ctx.lineTo(cxx, cyy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // steam wisps when hot
+    if (G.heat > 62 && G.phase === "playing") {
+      ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+      for (var wi2 = 0; wi2 < 3; wi2++) {
+        var sx = cx + (wi2 - 1) * hw * 0.42;
+        var ph = (elapsed * 1.7 + wi2 * 0.37) % 1;
+        ctx.globalAlpha = (1 - ph) * 0.8;
+        ctx.beginPath();
+        ctx.moveTo(sx, L.topY - 6 - ph * 44);
+        ctx.quadraticCurveTo(sx + Math.sin(elapsed * 6 + wi2) * 9, L.topY - 22 - ph * 44, sx - 4, L.topY - 38 - ph * 44);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    return ratio;
+  }
+
+  function drawRubHint(L, ratio) {
+    if (G.phase !== "playing") return;
+    var showArrows = (G.bagIndex === 1 && ratio < 0.3) || G.idleTime > 2.6;
+    // dashed rub zone
+    ctx.save();
+    ctx.strokeStyle = "rgba(11,110,99," + (0.45 + Math.sin(elapsed * 4) * 0.18) + ")";
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([9, 8]);
+    ctx.lineDashOffset = -elapsed * 26;
+    ctx.beginPath();
+    ctx.ellipse(L.cx, L.topY + L.bagH * 0.1, L.bagW * 0.62, L.bagH * 0.24, 0, 0, 6.29);
+    ctx.stroke();
+    ctx.restore();
+    if (showArrows && G.stun <= 0) {
+      var sway = Math.sin(elapsed * 5.2) * L.bagW * 0.2;
+      var ay = L.topY + L.bagH * 0.1;
+      ctx.fillStyle = "rgba(11,110,99,.92)";
+      ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 5; ctx.lineJoin = "round";
+      [-1, 1].forEach(function (side) {
+        var ax = L.cx + sway + side * L.bagW * 0.34;
+        ctx.beginPath();
+        ctx.moveTo(ax + side * 20, ay);
+        ctx.lineTo(ax - side * 8, ay - 14);
+        ctx.lineTo(ax - side * 8, ay + 14);
+        ctx.closePath();
+        ctx.stroke(); ctx.fill();
+      });
+      // sweeping fingertip dot between the arrows
+      var fx = L.cx + sway;
+      var fg = ctx.createRadialGradient(fx - 4, ay - 5, 2, fx, ay, 16);
+      fg.addColorStop(0, "rgba(255,228,200,.98)"); fg.addColorStop(1, "rgba(236,172,128,.95)");
+      ctx.fillStyle = fg;
+      ctx.beginPath(); ctx.arc(fx, ay, 15, 0, 6.29); ctx.fill();
+      ctx.strokeStyle = "rgba(160,100,60,.5)"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = "rgba(255,244,232,.9)";
+      ctx.beginPath(); ctx.ellipse(fx, ay - 4, 5.5, 7, 0, 0, 6.29); ctx.fill();
+    }
+  }
+
+  function draw() {
+    var L = layout();
+    ctx.clearRect(0, 0, L.W, L.H);
+    ctx.save();
+    if (G.shake > 0) {
+      ctx.translate((Math.random() - 0.5) * G.shake, (Math.random() - 0.5) * G.shake * 0.7);
+    }
+    drawBackground(L);
+    var infos = CUSTOMERS.map(function (c) { return drawCustomer(c, L); });
+    drawCounter(L);
+    var ratio = drawBag(L);
+    // item waiting to be bagged, front-left of the bag (flies in on open)
+    var itemX = L.cx - L.bagW * 0.4, itemY = L.counterY + 2;
+    if (G.phase === "opening" && G.seqFlashed) {
+      var ft = clamp(G.openAmt * 1.25, 0, 1);
+      itemX = lerp(itemX, L.cx, ft);
+      itemY = lerp(itemY, L.topY + 16, ft * ft) - Math.sin(ft * Math.PI) * 46;
+      ctx.save(); ctx.globalAlpha = 1 - ft * 0.85;
+      drawItem(ITEMS[G.itemKind], itemX, itemY, (1 - ft * 0.45) * (L.W / 400));
+      ctx.restore();
+    } else if (G.phase !== "ended") {
+      drawItem(ITEMS[G.itemKind], itemX, itemY, L.W / 400);
+    }
+    drawRubHint(L, ratio);
+    drawSpeech(infos[G.bagIndex % 2 === 0 ? 1 : 0], L, G.bagIndex % 2 === 0 ? 1 : -1);
+    // particles
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      ctx.save();
+      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.globalAlpha = clamp(1 - p.t / p.life, 0, 1);
+      ctx.fillStyle = p.color;
+      if (p.rect) ctx.fillRect(-p.r, -p.r * 0.55, p.r * 2, p.r * 1.1);
+      else { ctx.beginPath(); ctx.arc(0, 0, p.r * 0.8, 0, 6.29); ctx.fill(); }
+      ctx.restore();
+    }
+    // floaters
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (var j = 0; j < floaters.length; j++) {
+      var f = floaters[j];
+      ctx.globalAlpha = clamp(1.15 - f.t, 0, 1);
+      ctx.font = "30px 'Dela Gothic One', sans-serif";
+      ctx.lineWidth = 6; ctx.strokeStyle = "rgba(8,38,50,.85)"; ctx.lineJoin = "round";
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    // vignette
+    var vg = ctx.createRadialGradient(L.W / 2, L.H * 0.44, L.H * 0.34, L.W / 2, L.H * 0.5, L.H * 0.85);
+    vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(10,30,40,.26)");
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, L.W, L.H);
+  }
+
+  /* ================= boot: wait for fonts ================= */
+  G.wrinkles = makeWrinkles(7);
+  G.progress = G.required * 0.18;
+  resize();
+  updateHUD(true); updateGauge();
+  function show() {
+    el.app.classList.add("ready");
+    el.loader.classList.add("done");
+    resize();
+    requestAnimationFrame(tick);
+  }
+  var shown = false;
+  function showOnce() { if (!shown) { shown = true; show(); } }
+  if (document.fonts && document.fonts.load) {
+    Promise.all([
+      document.fonts.load("40px 'Dela Gothic One'"),
+      document.fonts.load("700 16px 'Zen Kaku Gothic New'"),
+      document.fonts.load("900 16px 'Zen Kaku Gothic New'")
+    ]).then(function () { return document.fonts.ready; }).then(showOnce, showOnce);
+    setTimeout(showOnce, 3500); // never trap the player on a slow font CDN
+  } else {
+    showOnce();
+  }
+})();
+</script>
+</body>
+</html>
