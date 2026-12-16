@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>信号が気まぐれな横断歩道</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#eef3f6; --panel:#ffffff; --ink:#1d2733; --muted:#5b6b7a;
+        --line:#d7e0e7; --accent:#ffb300; --blue:#00a870; --blue-bright:#00e08a;
+        --red:#e63946; --btn:#00a870; --btn-ink:#ffffff; --stop:#e63946;
+        --shadow:0 10px 28px rgba(20,40,60,.14);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#12181f; --panel:#1c242e; --ink:#eef4f8; --muted:#a7b6c2;
+          --line:#33414f; --shadow:0 10px 28px rgba(0,0,0,.45);
+        }
+      }
+      *{box-sizing:border-box;}
+      html,body{margin:0;padding:0;}
+      body{
+        background:var(--bg); color:var(--ink);
+        font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+        -webkit-tap-highlight-color:transparent;
+      }
+      button{min-height:48px; font-family:inherit; cursor:pointer;}
+      .wrap{max-width:760px; margin:0 auto; padding:14px 14px 34px;}
+      .series{font-size:.82rem; font-weight:700; color:var(--muted); letter-spacing:.06em; margin:2px 0 4px;}
+      h1{font-size:clamp(1.45rem,5.4vw,2.1rem); font-weight:800; margin:0 0 6px; line-height:1.25;}
+      .lead{margin:0 0 12px; color:var(--muted); font-size:.95rem; line-height:1.6;}
+      .lead strong{color:var(--ink);}
+
+      .hud{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:10px;}
+      .hud .cell{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:8px 6px; text-align:center; box-shadow:var(--shadow);}
+      .hud .label{font-size:.72rem; font-weight:700; color:var(--muted); letter-spacing:.05em;}
+      .hud .value{font-size:1.45rem; font-weight:800; line-height:1.15; font-variant-numeric:tabular-nums;}
+
+      .signalbar{
+        display:flex; align-items:center; gap:12px;
+        background:var(--panel); border:1px solid var(--line); border-radius:14px;
+        padding:10px 12px; margin-bottom:10px; box-shadow:var(--shadow);
+      }
+      .sigbox{display:flex; gap:8px; background:#20242a; border-radius:999px; padding:7px 10px; flex:none;}
+      .lamp{width:26px; height:26px; border-radius:50%; background:#3a4048; border:2px solid rgba(255,255,255,.25);}
+      .lamp.red.on{background:#ff4757; box-shadow:0 0 14px #ff4757;}
+      .lamp.blue.on{background:var(--blue-bright); box-shadow:0 0 14px var(--blue-bright);}
+      .sigtext{font-weight:800; font-size:1rem; line-height:1.35;}
+      .sigtext small{display:block; font-weight:700; font-size:.78rem; color:var(--muted);}
+      .signalbar.danger{border-color:var(--red); animation:shake .3s infinite alternate;}
+      .signalbar.warn{border-color:var(--accent);}
+      @keyframes shake{from{transform:translateX(-1.5px);}to{transform:translateX(1.5px);}}
+      @media (prefers-reduced-motion: reduce){ .signalbar.danger{animation:none;} }
+
+      .stage{position:relative; border-radius:18px; overflow:hidden; box-shadow:var(--shadow); border:1px solid var(--line); background:#8ec9e8;}
+      canvas{display:block; width:100%; height:auto; touch-action:manipulation;}
+      .overlay{
+        position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+        text-align:center; padding:20px; background:rgba(12,18,26,.72); color:#fff; gap:8px;
+      }
+      .overlay[hidden]{display:none;}
+      .overlay .big{font-size:clamp(1.5rem,6vw,2.2rem); font-weight:800; line-height:1.3;}
+      .overlay .sub{font-size:.95rem; line-height:1.65; max-width:30em;}
+      .overlay button{
+        margin-top:8px; border:none; border-radius:999px; padding:12px 30px;
+        font-size:1.05rem; font-weight:800; background:var(--accent); color:#231a00;
+        min-height:52px; min-width:200px;
+      }
+
+      .msg{
+        min-height:52px; margin:10px 0; padding:10px 14px; border-radius:12px;
+        background:var(--panel); border:1px solid var(--line);
+        font-weight:700; font-size:.98rem; line-height:1.55; display:flex; align-items:center;
+      }
+      .msg.warn{background:#fff4d6; border-color:var(--accent); color:#5c4300;}
+      .msg.danger{background:#ffe3e6; border-color:var(--red); color:#7a1220;}
+      .msg.good{background:#dcf7ec; border-color:var(--blue); color:#064e35;}
+      @media (prefers-color-scheme: dark){
+        .msg.warn{background:#4a3a08; color:#ffe9a8;}
+        .msg.danger{background:#571c24; color:#ffc4cb;}
+        .msg.good{background:#0d3d2b; color:#a9ecd2;}
+      }
+
+      .controls{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+      .controls button{
+        border:none; border-radius:16px; font-size:1.2rem; font-weight:800; padding:16px 10px; min-height:68px;
+        box-shadow:var(--shadow); color:#fff;
+      }
+      .btn-go{background:var(--btn);}
+      .btn-go:active{transform:scale(.97);}
+      .btn-stop{background:var(--stop);}
+      .btn-stop:active{transform:scale(.97);}
+      .controls .hint{display:block; font-size:.74rem; font-weight:700; opacity:.85; margin-top:2px;}
+      .subcontrols{display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;}
+      .subcontrols button{
+        flex:1; min-width:150px; border-radius:12px; border:1px solid var(--line);
+        background:var(--panel); color:var(--ink); font-size:.95rem; font-weight:800; padding:10px;
+      }
+
+      .howto{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-top:16px; box-shadow:var(--shadow);}
+      .howto h2{font-size:1.05rem; margin:0 0 8px; font-weight:800;}
+      .howto ul{margin:0; padding-left:1.25em; line-height:1.75; font-size:.93rem;}
+      .howto .pat{border-radius:10px; padding:8px 12px; margin:8px 0; font-size:.93rem; line-height:1.6;}
+      .pat-real{background:#ffe3e6; border:1px solid var(--red);}
+      .pat-fake{background:#e3f2ff; border:1px solid #4a90d9;}
+      @media (prefers-color-scheme: dark){
+        .pat-real{background:#571c24;} .pat-fake{background:#173a5c;}
+      }
+      .foot{margin-top:14px; color:var(--muted); font-size:.8rem; line-height:1.6; text-align:center;}
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <p class="series">クソゲーの館 第5号</p>
+      <h1>信号が気まぐれな横断歩道</h1>
+      <p class="lead">信号は青。なのに車が来る。理不尽な横断歩道を渡りきるゲームです。ただし<strong>車が来る前には、必ず信号が「速い点滅」で教えてくれます</strong>。点滅を見て止まれば、絶対に渡れます。</p>
+
+      <div class="hud" aria-label="スコア表示">
+        <div class="cell"><div class="label">スコア</div><div class="value" id="score">0</div></div>
+        <div class="cell"><div class="label">渡った回数</div><div class="value" id="crossings">0</div></div>
+        <div class="cell"><div class="label">あと何歩</div><div class="value" id="stepsLeft">7</div></div>
+      </div>
+
+      <div class="signalbar" id="signalBar">
+        <div class="sigbox" aria-hidden="true">
+          <div class="lamp red" id="lampRed"></div>
+          <div class="lamp blue on" id="lampBlue"></div>
+        </div>
+        <div class="sigtext" id="signalText">信号：青<small>普通の青は安全。そのまま渡れます</small></div>
+      </div>
+
+      <div class="stage">
+        <canvas id="game" width="720" height="540" aria-label="横断歩道のゲーム画面"></canvas>
+        <div class="overlay" id="overlay">
+          <div class="big" id="overlayTitle">信号が気まぐれな横断歩道</div>
+          <div class="sub" id="overlaySub">青でも車が来ます。でも大丈夫。<br />車が来る前は、信号が<strong>パパパッと速く点滅</strong>します。<br />点滅したら止まる。それだけで必ず渡れます。</div>
+          <button type="button" id="startBtn">▶ スタート</button>
+        </div>
+      </div>
+
+      <div class="msg" id="message" role="status">スタートボタンを押して、横断を始めましょう。</div>
+
+      <div class="controls">
+        <button type="button" class="btn-go" id="goBtn">すすむ<span class="hint">スペースキー / タップ</span></button>
+        <button type="button" class="btn-stop" id="stopBtn">とまる<span class="hint">Sキー / ↓キー</span></button>
+      </div>
+      <div class="subcontrols">
+        <button type="button" id="restartBtn">↻ 最初からやり直す</button>
+        <button type="button" id="soundBtn">🔊 音：オン</button>
+      </div>
+
+      <section class="howto">
+        <h2>遊び方と、信号の見分け方</h2>
+        <ul>
+          <li>「すすむ」を押すたびに1歩進みます。全部で7歩で渡りきりです。</li>
+          <li>車に当たるのは、道路の真ん中（車の通る帯）にいる間だけです。歩道にいれば安全です。</li>
+          <li>「とまる」を押すとその場で止まります。点滅中に安全な場所で止まれるとボーナス+10点。</li>
+        </ul>
+        <div class="pat pat-real"><strong>本物の警告：</strong>信号が<strong>パパパッと速く3回以上点滅</strong>したら、約1.8秒後に車が来ます。歩道や道路の手前で止まってください。道路の真ん中にいる時は、急いで渡りきってください（2歩で抜けられます）。</div>
+        <div class="pat pat-fake"><strong>フェイント：</strong>信号が<strong>ゆっくり1回だけ</strong>消えることがあります。これは気まぐれなチラつきで、車は来ません。そのまま渡って大丈夫です。</div>
+        <ul>
+          <li>車は必ず「速い点滅 → 赤信号」の順番で来ます。予告なしに来ることは絶対にありません。</li>
+          <li>車が通り過ぎれば、必ず安全な青の時間が戻ってきます。焦らず待てば必ず渡れます。</li>
+          <li>渡りきると+100点、1歩ごとに+10点です。渡るたびに車は少し速くなりますが、点滅の予告時間は変わりません。</li>
+        </ul>
+      </section>
+
+      <p class="foot">クソゲーの館 第5号「信号が気まぐれな横断歩道」／ 青を信じるな、点滅を見よ。</p>
+    </main>
+
+    <script>
+      (function(){
+        "use strict";
+        var canvas = document.getElementById('game');
+        var ctx = canvas.getContext('2d');
+        var W = 720, H = 540;
+
+        var scoreEl = document.getElementById('score');
+        var crossingsEl = document.getElementById('crossings');
+        var stepsEl = document.getElementById('stepsLeft');
+        var msgEl = document.getElementById('message');
+        var signalBar = document.getElementById('signalBar');
+        var signalText = document.getElementById('signalText');
+        var lampRed = document.getElementById('lampRed');
+        var lampBlue = document.getElementById('lampBlue');
+        var overlay = document.getElementById('overlay');
+        var overlayTitle = document.getElementById('overlayTitle');
+        var overlaySub = document.getElementById('overlaySub');
+        var startBtn = document.getElementById('startBtn');
+        var goBtn = document.getElementById('goBtn');
+        var stopBtn = document.getElementById('stopBtn');
+        var restartBtn = document.getElementById('restartBtn');
+        var soundBtn = document.getElementById('soundBtn');
+
+        // ---- Layout constants ----
+        var ROAD_TOP = 190, ROAD_BOTTOM = 390;
+        var LANE_CY = 290;              // 車の帯の中心
+        var CAR_HALF_H = 42;            // 車の帯の半分の高さ（危険ゾーン）
+        var TOTAL_STEPS = 7;
+        var CROSS_X = 330;              // 横断歩道の中心X
+        function stepY(step){ return 492 - step * 60; } // step0=492(手前歩道) ... step7=72(向こう歩道)
+        function inDanger(step){ var y = stepY(step); return y > LANE_CY - CAR_HALF_H && y < LANE_CY + CAR_HALF_H; }
+
+        // ---- Game state ----
+        var state = 'ready'; // ready | playing | over
+        var score = 0, crossings = 0;
+        var playerStep = 0;
+        var playerStopped = false;
+        var stopBonusGiven = false;
+        var walkBob = 0;
+        var hitTimer = 0;
+
+        // Signal state machine: safe -> warning -> car -> safe ...
+        var phase = 'safe';
+        var phaseTime = 0;              // ms経過
+        var safeDuration = 5200;
+        var WARNING_MS = 1800;          // 予告時間は難易度で変えない（必ず間に合う）
+        var car = null;                 // {x, dir, speed, color, w}
+        var carFromLeft = true;
+        var fakeBlinkAt = -1, fakeBlinkDone = true; // フェイント点滅の予定時刻（safe内）
+        var signalLampOn = true;        // 点滅表示用
+        var lastTs = 0;
+
+        var CAR_COLORS = ['#e63946','#ffb300','#3a86ff','#8338ec','#fb6f92','#2a9d8f'];
+        var carColorIdx = 0;
+
+        // ---- Sound (WebAudio, simple beeps) ----
+        var audioCtx = null, soundOn = true;
+        function ensureAudio(){
+          if(!soundOn) return null;
+          if(!audioCtx){
+            try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ audioCtx = null; }
+          }
+          if(audioCtx && audioCtx.state === 'suspended'){ audioCtx.resume(); }
+          return audioCtx;
+        }
+        function beep(freq, dur, type, vol, when){
+          var ac = ensureAudio(); if(!ac) return;
+          var t = ac.currentTime + (when || 0);
+          var o = ac.createOscillator(), g = ac.createGain();
+          o.type = type || 'square'; o.frequency.value = freq;
+          g.gain.setValueAtTime(vol || 0.06, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g); g.connect(ac.destination);
+          o.start(t); o.stop(t + dur);
+        }
+        function sndStep(){ beep(520, .07, 'square', .04); }
+        function sndWarn(){ beep(880, .1, 'square', .06); beep(880, .1, 'square', .06, .16); beep(880, .1, 'square', .06, .32); }
+        function sndHorn(){ beep(220, .35, 'sawtooth', .09); beep(185, .35, 'sawtooth', .07); }
+        function sndCrash(){ beep(120, .5, 'sawtooth', .12); beep(70, .6, 'sawtooth', .1, .05); }
+        function sndClear(){ [523,659,784,1046].forEach(function(f,i){ beep(f, .14, 'triangle', .07, i*.11); }); }
+        function sndStop(){ beep(340, .09, 'square', .05); }
+
+        // ---- UI helpers ----
+        function setMsg(text, kind){
+          msgEl.textContent = text;
+          msgEl.className = 'msg' + (kind ? ' ' + kind : '');
+        }
+        function updateHud(){
+          scoreEl.textContent = score;
+          crossingsEl.textContent = crossings;
+          stepsEl.textContent = Math.max(0, TOTAL_STEPS - playerStep);
+        }
+        function setSignalUI(mode, main, sub){
+          signalText.innerHTML = main + '<small>' + sub + '</small>';
+          signalBar.classList.toggle('danger', mode === 'car');
+          signalBar.classList.toggle('warn', mode === 'warning');
+        }
+
+        // ---- Signal / traffic logic ----
+        function startSafePhase(){
+          phase = 'safe'; phaseTime = 0;
+          // 渡りきるのに十分な安全時間は必ず確保（最低4200ms）
+          var shrink = Math.min(1000, crossings * 120);
+          safeDuration = 4200 - shrink + Math.random() * 1600;
+          if(safeDuration < 3200) safeDuration = 3200;
+          car = null;
+          stopBonusGiven = false;
+          // フェイント点滅：safeの中盤に1回だけ、ゆっくり消える
+          fakeBlinkDone = Math.random() < 0.45;
+          fakeBlinkAt = fakeBlinkDone ? -1 : 900 + Math.random() * 1400;
+          setSignalUI('safe', '信号：青', '普通の青は安全。そのまま渡れます');
+        }
+        function startWarningPhase(){
+          phase = 'warning'; phaseTime = 0;
+          carFromLeft = Math.random() < 0.5;
+          stopBonusGiven = false;
+          sndWarn();
+          setSignalUI('warning', '信号：青が速く点滅！', '車が来る合図です。' + (carFromLeft ? '車は左から来ます' : '車は右から来ます'));
+          if(inDanger(playerStep)){
+            setMsg('点滅した！道路の真ん中にいます。急いであと' + Math.max(1, 5 - playerStep) + '歩、渡りきって！', 'warn');
+          }else{
+            setMsg('信号が速く点滅！車が来ます。「とまる」で待ってください。', 'warn');
+          }
+        }
+        function startCarPhase(){
+          phase = 'car'; phaseTime = 0;
+          var speed = Math.min(620, 360 + crossings * 28); // px/秒
+          carColorIdx = (carColorIdx + 1) % CAR_COLORS.length;
+          car = {
+            w: 150, h: 76,
+            dir: carFromLeft ? 1 : -1,
+            x: carFromLeft ? -170 : W + 20,
+            speed: speed,
+            color: CAR_COLORS[carColorIdx]
+          };
+          sndHorn();
+          setSignalUI('car', '信号：赤！車が通過中', '通り過ぎるまで待ってください');
+          setMsg('車が来た！信号が青だったのに…！ 通り過ぎるまで待って。', 'danger');
+        }
+
+        function updateTraffic(dt){
+          phaseTime += dt;
+          if(phase === 'safe'){
+            // フェイント点滅の表示制御
+            if(!fakeBlinkDone && phaseTime >= fakeBlinkAt && phaseTime < fakeBlinkAt + 420){
+              signalLampOn = false;
+            }else{
+              signalLampOn = true;
+              if(!fakeBlinkDone && phaseTime >= fakeBlinkAt + 420){ fakeBlinkDone = true; }
+            }
+            if(phaseTime >= safeDuration){ startWarningPhase(); }
+          }else if(phase === 'warning'){
+            // 速い点滅：200msごとにON/OFF
+            signalLampOn = (Math.floor(phaseTime / 200) % 2 === 0);
+            if(phaseTime >= WARNING_MS){
+              signalLampOn = true;
+              startCarPhase();
+            }
+          }else if(phase === 'car'){
+            signalLampOn = true;
+            if(car){
+              car.x += car.dir * car.speed * (dt / 1000);
+              // 衝突判定：車が横断歩道にかかり、プレイヤーが危険ゾーンにいる
+              var carLeft = car.dir === 1 ? car.x : car.x - car.w;
+              var carRight = carLeft + car.w;
+              if(state === 'playing' && inDanger(playerStep) && carRight > CROSS_X - 26 && carLeft < CROSS_X + 26){
+                gameOver();
+                return;
+              }
+              if((car.dir === 1 && carLeft > W + 30) || (car.dir === -1 && carRight < -30)){
+                car = null;
+                setMsg('車は行ってしまった。信号は青に戻ります。今が渡るチャンス！', 'good');
+                startSafePhase();
+              }
+            }
+          }
+          // DOMランプ同期
+          var isRed = (phase === 'car');
+          var isBlue = (phase !== 'car') && signalLampOn;
+          lampRed.className = 'lamp red' + (isRed ? ' on' : '');
+          lampBlue.className = 'lamp blue' + (isBlue ? ' on' : '');
+        }
+
+        // ---- Player actions ----
+        function doStep(){
+          if(state !== 'playing') return;
+          ensureAudio();
+          playerStopped = false;
+          if(playerStep < TOTAL_STEPS){
+            playerStep++;
+            score += 10;
+            walkBob = 1;
+            sndStep();
+          }
+          if(playerStep >= TOTAL_STEPS){
+            // 渡りきり！
+            crossings++;
+            score += 100;
+            sndClear();
+            setMsg('渡れた！ +' + '100点。' + crossings + '回目の横断成功です。次の横断も点滅に注意！', 'good');
+            playerStep = 0;
+            playerStopped = false;
+            // 渡りきったら必ず安全な青から再スタート（理不尽な即死を防ぐ）
+            startSafePhase();
+          }else if(phase === 'warning' && inDanger(playerStep)){
+            setMsg('その調子！道路の真ん中を抜けるまで進んで！', 'warn');
+          }else if(phase === 'warning'){
+            setMsg('点滅中です。歩道のうちは安全ですが、道路に入るのは待って。', 'warn');
+          }else if(phase === 'car'){
+            setMsg('車が通過中！歩道で待つのが安全です。', 'danger');
+          }
+          updateHud();
+        }
+        function doStop(){
+          if(state !== 'playing') return;
+          ensureAudio();
+          playerStopped = true;
+          sndStop();
+          if(phase === 'warning' && !inDanger(playerStep) && !stopBonusGiven){
+            stopBonusGiven = true;
+            score += 10;
+            setMsg('うまく止まれた！点滅を見て止まる判断、+10点。車が行くまで待って。', 'good');
+          }else if(phase === 'warning' && inDanger(playerStep)){
+            setMsg('道路の真ん中で止まるのは危険！今は進んで渡りきって！', 'danger');
+          }else if(phase === 'car'){
+            setMsg('止まっています。車が通り過ぎるまでこのまま待って。', '');
+          }else{
+            setMsg('止まっています。安全な青のうちに進みましょう。', '');
+          }
+          updateHud();
+        }
+
+        function startGame(){
+          score = 0; crossings = 0; playerStep = 0;
+          playerStopped = false; hitTimer = 0;
+          state = 'playing';
+          overlay.hidden = true;
+          startSafePhase();
+          setMsg('信号は青。でも油断しないで。速く点滅したら車が来ます。', '');
+          updateHud();
+        }
+        function gameOver(){
+          state = 'over';
+          hitTimer = 1;
+          sndCrash();
+          setSignalUI('car', '信号：赤', 'ぶつかってしまいました…');
+          setMsg('車にぶつかった！ゲームオーバー。点滅したら、道路の手前で止まるのがコツです。', 'danger');
+          overlayTitle.textContent = 'ゲームオーバー';
+          overlaySub.innerHTML = '渡った回数：' + crossings + '回　／　スコア：' + score + '点<br />' +
+            '信号の速い点滅が車の合図でした。点滅を見たら歩道で止まれば、必ず渡れます。';
+          startBtn.textContent = '↻ リスタート';
+          overlay.hidden = false;
+          updateHud();
+        }
+
+        // ---- Drawing ----
+        function drawPerson(x, y, t){
+          var bob = walkBob > 0 ? Math.sin(t / 60) * 3 : 0;
+          var yy = y + bob;
+          ctx.save();
+          ctx.translate(x, yy);
+          if(state === 'over'){ ctx.rotate(1.2); }
+          // 脚
+          ctx.strokeStyle = '#2b3a67'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, 8); ctx.lineTo(walkBob > 0 ? -7 : -5, 22);
+          ctx.moveTo(0, 8); ctx.lineTo(walkBob > 0 ? 7 : 5, 22);
+          ctx.stroke();
+          // 体
+          ctx.fillStyle = playerStopped ? '#e63946' : '#3a86ff';
+          ctx.beginPath();
+          ctx.roundRect(-9, -12, 18, 22, 6);
+          ctx.fill();
+          // 頭
+          ctx.fillStyle = '#ffd9b3';
+          ctx.beginPath(); ctx.arc(0, -22, 10, 0, Math.PI * 2); ctx.fill();
+          // 帽子
+          ctx.fillStyle = '#ffb300';
+          ctx.beginPath(); ctx.arc(0, -26, 10, Math.PI, Math.PI * 2); ctx.fill();
+          ctx.fillRect(-13, -27, 26, 4);
+          ctx.restore();
+          if(playerStopped && state === 'playing'){
+            // 「止」マーク
+            ctx.save();
+            ctx.translate(x + 24, y - 34);
+            ctx.fillStyle = '#e63946';
+            ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.font = '800 13px sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('止', 0, 1);
+            ctx.restore();
+          }
+          if(state === 'over'){
+            ctx.save();
+            ctx.translate(x, y - 46);
+            ctx.fillStyle = '#ffb300'; ctx.font = '16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('★ ★ ★', 0, 0);
+            ctx.restore();
+          }
+        }
+        function drawCar(c, t){
+          var left = c.dir === 1 ? c.x : c.x - c.w;
+          var top = LANE_CY - c.h / 2;
+          ctx.save();
+          // 影
+          ctx.fillStyle = 'rgba(0,0,0,.25)';
+          ctx.beginPath(); ctx.roundRect(left + 4, top + c.h - 6, c.w, 12, 6); ctx.fill();
+          // ボディ
+          ctx.fillStyle = c.color;
+          ctx.beginPath(); ctx.roundRect(left, top + 16, c.w, c.h - 22, 10); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(left + 26, top, c.w - 62, 30, 10); ctx.fill();
+          // 窓
+          ctx.fillStyle = '#cfeaff';
+          ctx.beginPath(); ctx.roundRect(left + 34, top + 5, c.w - 80, 20, 6); ctx.fill();
+          // ヘッドライト
+          ctx.fillStyle = '#fff6b3';
+          var hlX = c.dir === 1 ? left + c.w - 8 : left + 2;
+          ctx.fillRect(hlX, top + 26, 7, 10);
+          // タイヤ
+          ctx.fillStyle = '#16181d';
+          [left + 26, left + c.w - 26].forEach(function(wx){
+            ctx.beginPath(); ctx.arc(wx, top + c.h - 8, 11, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#9aa4ae';
+            ctx.beginPath(); ctx.arc(wx, top + c.h - 8, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#16181d';
+          });
+          ctx.restore();
+        }
+        function drawSignal(x, y){
+          // ポール
+          ctx.fillStyle = '#3c4450';
+          ctx.fillRect(x - 3, y + 64, 6, ROAD_TOP - y - 40);
+          // 本体
+          ctx.fillStyle = '#20242a';
+          ctx.beginPath(); ctx.roundRect(x - 20, y, 40, 66, 9); ctx.fill();
+          var isRed = (phase === 'car');
+          var isBlue = (phase !== 'car') && signalLampOn;
+          // 赤
+          ctx.fillStyle = isRed ? '#ff4757' : '#454b54';
+          ctx.beginPath(); ctx.arc(x, y + 17, 11, 0, Math.PI * 2); ctx.fill();
+          if(isRed){ ctx.fillStyle = 'rgba(255,71,87,.3)'; ctx.beginPath(); ctx.arc(x, y + 17, 18, 0, Math.PI * 2); ctx.fill(); }
+          // 青（歩行者信号は人型風に丸で表現）
+          ctx.fillStyle = isBlue ? '#00e08a' : '#454b54';
+          ctx.beginPath(); ctx.arc(x, y + 47, 11, 0, Math.PI * 2); ctx.fill();
+          if(isBlue){ ctx.fillStyle = 'rgba(0,224,138,.28)'; ctx.beginPath(); ctx.arc(x, y + 47, 18, 0, Math.PI * 2); ctx.fill(); }
+        }
+        function draw(t){
+          // 空・歩道（奥）
+          ctx.fillStyle = '#b9d9ea'; ctx.fillRect(0, 0, W, ROAD_TOP);
+          ctx.fillStyle = '#cfd6da'; ctx.fillRect(0, 0, W, ROAD_TOP);
+          ctx.fillStyle = '#bcc5ca'; ctx.fillRect(0, ROAD_TOP - 14, W, 14);
+          // 歩道（手前）
+          ctx.fillStyle = '#cfd6da'; ctx.fillRect(0, ROAD_BOTTOM, W, H - ROAD_BOTTOM);
+          ctx.fillStyle = '#bcc5ca'; ctx.fillRect(0, ROAD_BOTTOM, W, 14);
+          // 歩道のタイル線
+          ctx.strokeStyle = 'rgba(0,0,0,.07)'; ctx.lineWidth = 2;
+          for(var i = 0; i < W; i += 60){
+            ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, ROAD_TOP - 14); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(i, ROAD_BOTTOM + 14); ctx.lineTo(i, H); ctx.stroke();
+          }
+          // ゴール表示
+          ctx.fillStyle = '#00a870'; ctx.font = '800 17px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('ゴール（向こう側の歩道）', CROSS_X, 34);
+          ctx.fillStyle = '#5b6b7a'; ctx.font = '700 14px sans-serif';
+          ctx.fillText('スタート（手前の歩道）', CROSS_X, H - 14);
+
+          // 道路
+          ctx.fillStyle = '#3c4148'; ctx.fillRect(0, ROAD_TOP, W, ROAD_BOTTOM - ROAD_TOP);
+          // 車線の破線
+          ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 4; ctx.setLineDash([26, 22]);
+          ctx.beginPath(); ctx.moveTo(0, LANE_CY - 62); ctx.lineTo(W, LANE_CY - 62); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, LANE_CY + 62); ctx.lineTo(W, LANE_CY + 62); ctx.stroke();
+          ctx.setLineDash([]);
+          // 危険ゾーンの目安（車の帯）
+          ctx.fillStyle = 'rgba(230,57,70,.10)';
+          ctx.fillRect(0, LANE_CY - CAR_HALF_H, W, CAR_HALF_H * 2);
+
+          // 横断歩道（縦の帯に横縞）
+          ctx.fillStyle = 'rgba(255,255,255,.92)';
+          for(var sy = ROAD_TOP + 12; sy < ROAD_BOTTOM - 20; sy += 34){
+            ctx.fillRect(CROSS_X - 46, sy, 92, 18);
+          }
+          // 横断歩道の外枠
+          ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 3;
+          ctx.strokeRect(CROSS_X - 52, ROAD_TOP + 4, 104, ROAD_BOTTOM - ROAD_TOP - 8);
+
+          // 警告時の画面端フラッシュ
+          if(phase === 'warning' && state === 'playing'){
+            ctx.strokeStyle = (Math.floor(t / 200) % 2 === 0) ? 'rgba(255,179,0,.95)' : 'rgba(255,179,0,.25)';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(5, 5, W - 10, H - 10);
+            ctx.fillStyle = '#e63946'; ctx.font = '800 21px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('⚠ 車が来る！ ⚠', W / 2, ROAD_TOP - 26);
+            // 進行方向の矢印
+            ctx.font = '800 26px sans-serif';
+            ctx.fillText(carFromLeft ? '◀ 車は左から' : '車は右から ▶', W / 2, ROAD_BOTTOM + 44);
+          }
+
+          drawSignal(648, 66);
+          // 木
+          [70, 560].forEach(function(tx){
+            ctx.fillStyle = '#7a5230'; ctx.fillRect(tx - 4, 108, 8, 34);
+            ctx.fillStyle = '#4caf6d';
+            ctx.beginPath(); ctx.arc(tx, 92, 26, 0, Math.PI * 2); ctx.fill();
+          });
+
+          if(car){ drawCar(car, t); }
+          drawPerson(CROSS_X, stepY(playerStep) - 10, t);
+        }
+
+        // ---- Main loop ----
+        function loop(ts){
+          if(!lastTs) lastTs = ts;
+          var dt = Math.min(50, ts - lastTs);
+          lastTs = ts;
+          if(walkBob > 0){ walkBob -= dt / 220; if(walkBob < 0) walkBob = 0; }
+          if(state === 'playing'){ updateTraffic(dt); }
+          draw(ts);
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+
+        // ---- Controls ----
+        goBtn.addEventListener('click', doStep);
+        stopBtn.addEventListener('click', doStop);
+        startBtn.addEventListener('click', function(){ ensureAudio(); startGame(); });
+        restartBtn.addEventListener('click', function(){ ensureAudio(); startGame(); });
+        soundBtn.addEventListener('click', function(){
+          soundOn = !soundOn;
+          soundBtn.textContent = soundOn ? '🔊 音：オン' : '🔇 音：オフ';
+          if(soundOn) ensureAudio();
+        });
+        canvas.addEventListener('pointerdown', function(e){
+          e.preventDefault();
+          if(state === 'playing'){ doStep(); }
+        });
+        document.addEventListener('keydown', function(e){
+          if(e.code === 'Space' || e.code === 'ArrowUp'){
+            e.preventDefault();
+            if(state === 'playing'){ doStep(); }
+            else if(state === 'ready' || state === 'over'){ ensureAudio(); startGame(); }
+          }else if(e.code === 'KeyS' || e.code === 'ArrowDown'){
+            e.preventDefault();
+            doStop();
+          }else if(e.code === 'Enter'){
+            if(state !== 'playing'){ ensureAudio(); startGame(); }
+          }
+        });
+
+        updateHud();
+      })();
+    </script>
+  </body>
+</html>
